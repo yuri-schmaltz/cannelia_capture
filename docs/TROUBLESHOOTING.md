@@ -42,8 +42,10 @@ instalador. Confira conflitos com outros gerenciadores de atalhos ou apps.
 Os dois Shifts são equivalentes para o Cinnamon.
 
 Se instalou com `--no-shortcuts`, configure manualmente ou execute o
-instalador novamente sem esse argumento. O instalador não remove atalhos
-alheios para resolver um conflito.
+instalador novamente sem esse argumento. Quando outra função do sistema usa
+uma das combinações do app, o instalador substitui a combinação conflitante
+(mantendo o atalho alheio, sem aquela combinação) e restaura o valor anterior
+na remoção; a saída do instalador lista o que foi substituído.
 
 ## A imagem não apareceu na pasta esperada
 

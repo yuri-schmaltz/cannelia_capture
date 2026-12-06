@@ -160,10 +160,13 @@ Super normalmente é a tecla com o símbolo do Windows. O Cinnamon trata os
 Shifts esquerdo e direito como o mesmo modificador. Os atalhos são globais;
 a interface não precisa estar aberta.
 
-O instalador verifica conflitos com os atalhos do Cinnamon e preserva os
-valores anteriores. Se houver conflito, o app pode ser instalado com
-`--no-shortcuts`; ajuste as combinações em **Configurações do Sistema →
-Teclado → Atalhos → Atalhos personalizados**.
+Os atalhos do Cannelia Capture têm precedência: se outra função do sistema já
+usar uma dessas combinações, o instalador **substitui** a combinação conflitante
+— o atalho alheio continua existindo, mas perde aquela combinação — e guarda o
+valor anterior para restaurar na remoção. O instalador informa o que foi
+substituído. Para instalar sem tocar em nenhum atalho, use `--no-shortcuts` e
+ajuste as combinações em **Configurações do Sistema → Teclado → Atalhos →
+Atalhos personalizados**.
 
 Na GUI, escolha o tipo de captura e clique em **Capturar**. Com os padrões
 iniciais, o arquivo será salvo em Imagens e copiado para a área de

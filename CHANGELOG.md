@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## Não lançado
+
+- O instalador por usuário passa a **substituir** combinações conflitantes de
+  outros atalhos do sistema em vez de recusar a instalação: o atalho alheio
+  continua existindo, perde apenas a combinação ocupada pelo app, e o valor
+  anterior é restaurado na remoção. `--no-shortcuts` continua disponível.
+
 ## 1.0.0 — 2026-12-06
 
 Primeira release publicada. O código estava pronto desde 2026-10-28; o pacote

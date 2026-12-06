@@ -24,6 +24,29 @@ def custom_settings(ident):
         '/org/cinnamon/desktop/keybindings/custom-keybindings/' + ident + '/')
 
 
+def _settings_for(label):
+    from gi.repository import Gio
+    kind, _, name = label.partition(':')
+    return Gio.Settings.new(name) if kind == 'schema' else custom_settings(name)
+
+
+def _without_targets(value, targets, Gtk):
+    """Return the value without our accelerators, or None when nothing conflicts."""
+    from gi.repository import GLib
+    unpacked = value.unpack()
+    kind = value.get_type_string()
+    if kind == 's':
+        if isinstance(unpacked, str) and '<' in unpacked and Gtk.accelerator_parse(unpacked) in targets:
+            return GLib.Variant('s', '')
+        return None
+    if kind == 'as':
+        kept = [v for v in unpacked
+                if not (isinstance(v, str) and '<' in v and Gtk.accelerator_parse(v) in targets)]
+        if len(kept) != len(unpacked):
+            return GLib.Variant('as', kept)
+    return None
+
+
 def install_shortcuts(launcher, original=None):
     import gi
     gi.require_version('Gtk', '3.0')
@@ -33,19 +56,24 @@ def install_shortcuts(launcher, original=None):
     managed = {ident for ident in ids if custom_settings(ident).get_string('name') in {x[0] for x in SHORTCUTS}}
     targets = {Gtk.accelerator_parse(x[1]) for x in SHORTCUTS}
     source = Gio.SettingsSchemaSource.get_default()
-    conflicts = []
-    checks = [(name, Gio.Settings.new(name)) for name in source.list_schemas(True)[0]
+    checks = [('schema:' + name, Gio.Settings.new(name)) for name in source.list_schemas(True)[0]
               if name.startswith('org.cinnamon.desktop.keybindings')]
-    checks += [(ident, custom_settings(ident)) for ident in ids if ident not in managed]
-    for name, item in checks:
+    checks += [('custom:' + ident, custom_settings(ident)) for ident in ids if ident not in managed]
+    backup = original or {'entries': {}, 'created': [], 'replaced': {}}
+    backup.setdefault('replaced', {})
+    # This app's shortcuts take precedence: any other function bound to the same
+    # combination loses it, and the previous value is kept for --uninstall.
+    replaced = []
+    for label, item in checks:
         for key in item.props.settings_schema.list_keys():
-            value = item.get_value(key).unpack()
-            values = [value] if isinstance(value, str) else value if isinstance(value, list) else []
-            if any(isinstance(v, str) and '<' in v and Gtk.accelerator_parse(v) in targets for v in values):
-                conflicts.append(name + ':' + key)
-    if conflicts:
-        raise RuntimeError('Conflito de atalhos: ' + ', '.join(conflicts))
-    backup = original or {'entries': {}, 'created': []}
+            value = item.get_value(key)
+            stripped = _without_targets(value, targets, Gtk)
+            if stripped is None:
+                continue
+            backup['replaced'].setdefault(label, {}).setdefault(
+                key, {'previous': value.unpack(), 'applied': stripped.unpack()})
+            item.set_value(key, stripped)
+            replaced.append(f'{label.split(":", 1)[1]}:{key}')
     for name, binding, argument in SHORTCUTS:
         ident = next((i for i in ids if custom_settings(i).get_string('name') == name), None)
         if ident is None:
@@ -63,11 +91,13 @@ def install_shortcuts(launcher, original=None):
         item.set_strv('binding', [binding])
     settings.set_strv('custom-list', ids)
     Gio.Settings.sync()
+    if replaced:
+        print('Atalhos do sistema substituídos:', ', '.join(sorted(set(replaced))))
     return backup
 
 
 def restore_shortcuts(launcher, backup):
-    from gi.repository import Gio
+    from gi.repository import Gio, GLib
     settings = Gio.Settings.new('org.cinnamon.desktop.keybindings')
     ids = list(settings.get_strv('custom-list'))
     for ident, values in backup.get('entries', {}).items():
@@ -82,6 +112,13 @@ def restore_shortcuts(launcher, backup):
             item.set_string('name', values['name'])
             item.set_string('command', values['command'])
             item.set_strv('binding', values['binding'])
+    for label, keys in backup.get('replaced', {}).items():
+        item = _settings_for(label)
+        for key, record in keys.items():
+            current = item.get_value(key)
+            if current.unpack() != record['applied']:
+                continue  # The user changed it after installation; leave it alone.
+            item.set_value(key, GLib.Variant(current.get_type_string(), record['previous']))
     settings.set_strv('custom-list', ids)
     Gio.Settings.sync()
 

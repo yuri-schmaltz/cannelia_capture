@@ -433,12 +433,62 @@ assert settings.get_strv('custom-list') == ['custom9', 'custom2']
 assert prior.get_string('command') == '/old/capture'
 assert other.get_string('command') == 'other-command'
 other.set_strv('binding', ['<Super><Shift>s'])
-try:
-    module['install_shortcuts'](launcher)
-except RuntimeError:
-    pass
-else:
-    raise AssertionError('conflict was ignored')
+backup2 = module['install_shortcuts'](launcher)
+assert other.get_strv('binding') == [], other.get_strv('binding')
+names = [module['custom_settings'](i).get_string('name') for i in settings.get_strv('custom-list')]
+assert 'Captura: seleção' in names, names
+module['restore_shortcuts'](launcher, backup2)
+assert other.get_strv('binding') == ['<Super><Shift>s'], other.get_strv('binding')
+""".replace('INSTALLER', repr(str(root / 'install-screenshot.py')))
+        env = dict(os.environ, GSETTINGS_BACKEND='memory')
+        subprocess.run(['/usr/bin/python3', '-c', code], env=env, check=True)
+
+    def test_shortcut_install_replaces_conflicting_system_binding_and_restores_it(self):
+        code = """
+import runpy
+from gi.repository import Gio
+module = runpy.run_path(INSTALLER)
+source = Gio.SettingsSchemaSource.get_default()
+target = None
+for name in source.list_schemas(True)[0]:
+    if not name.startswith('org.cinnamon.desktop.keybindings') or name.endswith('custom-keybinding'):
+        continue
+    item = Gio.Settings.new(name)
+    for key in item.props.settings_schema.list_keys():
+        if item.get_value(key).get_type_string() == 'as':
+            target = (name, key)
+            break
+    if target:
+        break
+assert target, 'no system keybinding with a list of accelerators was found'
+name, key = target
+system = Gio.Settings.new(name)
+original = list(system.get_strv(key))
+system.set_strv(key, ['<Super><Shift>d'] + original)
+backup = module['install_shortcuts']('/test/installed/capture')
+assert system.get_strv(key) == original, system.get_strv(key)
+module['restore_shortcuts']('/test/installed/capture', backup)
+assert system.get_strv(key) == ['<Super><Shift>d'] + original, system.get_strv(key)
+""".replace('INSTALLER', repr(str(root / 'install-screenshot.py')))
+        env = dict(os.environ, GSETTINGS_BACKEND='memory')
+        subprocess.run(['/usr/bin/python3', '-c', code], env=env, check=True)
+
+    def test_shortcut_install_leaves_bindings_edited_after_installation_alone(self):
+        code = """
+import runpy
+from gi.repository import Gio
+module = runpy.run_path(INSTALLER)
+settings = Gio.Settings.new('org.cinnamon.desktop.keybindings')
+settings.set_strv('custom-list', ['custom9'])
+other = module['custom_settings']('custom9')
+other.set_string('name', 'Other app')
+other.set_string('command', 'other-command')
+other.set_strv('binding', ['<Super><Shift>a'])
+backup = module['install_shortcuts']('/test/installed/capture')
+assert other.get_strv('binding') == []
+other.set_strv('binding', ['<Super><Shift>z'])
+module['restore_shortcuts']('/test/installed/capture', backup)
+assert other.get_strv('binding') == ['<Super><Shift>z'], other.get_strv('binding')
 """.replace('INSTALLER', repr(str(root / 'install-screenshot.py')))
         env = dict(os.environ, GSETTINGS_BACKEND='memory')
         subprocess.run(['/usr/bin/python3', '-c', code], env=env, check=True)
