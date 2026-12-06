@@ -30,20 +30,27 @@ Licença: **GPL-2.0-or-later**. A origem do código e os créditos estão em
 ## Compatibilidade
 
 O ambiente validado é **Linux Mint 22.3, Cinnamon 6.6.9 e sessão X11**.
-O aplicativo também implementa o contrato de captura do Cinnamon mais recente,
-mas essa combinação e o Wayland ainda precisam de validação funcional própria.
+O aplicativo também implementa o contrato de captura do Cinnamon mais recente
+(`org.cinnamon.Screenshot`, introduzido no **Cinnamon 6.8.0**): o contrato foi
+conferido contra o Cinnamon 6.8.4 e o cliente é testado contra um serviço D-Bus
+real que implementa essa interface. Uma sessão real com Cinnamon ≥ 6.8 ainda
+precisa de validação funcional própria.
 
 | Ambiente/backend | Recursos e limites |
 | --- | --- |
 | Cinnamon recente / `org.cinnamon.Screenshot` | Capturas, seleção de janela por clique, sombras e cópia pelo compositor |
 | Cinnamon 6.6 / interface antiga | Tela, monitor, janela ativa e seleção de região; cópia feita pelo GTK |
 | Alternativa X11 sem o serviço do Cinnamon | Tela e retângulos; sem seletor interativo, cursor ou sombras |
+| Wayland | **Sem captura.** O app abre e desenha a interface, mas todas as capturas falham com mensagem explícita |
 
 Na interface antiga, a janela é a que estiver ativa após a GUI desaparecer.
 Escolher uma janela por clique, controlar a sombra separadamente e incluir
 o cursor em uma região dependem do serviço novo. A opção de sombra fica
 desabilitada quando indisponível. O app não implementa um portal genérico
-de captura para outros desktops Wayland.
+de captura para outros desktops Wayland; em Wayland ele usa o fallback X11,
+que não tem janela raiz para ler e por isso recusa a captura explicando o motivo.
+
+Os resultados medidos estão em [docs/VALIDATION-RESULTS.md](docs/VALIDATION-RESULTS.md).
 
 ## Instalação pelo pacote Debian (recomendado)
 
@@ -291,6 +298,7 @@ estão incluídos nessa comparação. Os resultados variam por máquina e imagem
 
 ```bash
 /usr/bin/python3 tests/test-screenshot-local.py
+dbus-run-session -- xvfb-run -a /usr/bin/python3 tests/test-new-service.py
 /usr/bin/python3 tools/benchmark-screenshot.py --full-screen --samples 5 \
   --output .local-screenshot/performance.json
 ```
@@ -317,6 +325,7 @@ O checklist de validação funcional em sessão real está em
 - [Arquitetura e desenvolvimento](CONTRIBUTING.md).
 - [Solução de problemas](docs/TROUBLESHOOTING.md).
 - [Checklist de validação funcional](docs/VALIDATION.md).
+- [Resultados de validação](docs/VALIDATION-RESULTS.md).
 - [Créditos e proveniência](NOTICE.md) e [autores](AUTHORS.md).
 - [Licença GPL v2](LICENSE), com a opção **ou qualquer versão posterior**.
 

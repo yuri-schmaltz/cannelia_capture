@@ -12,6 +12,7 @@ Instale as dependências descritas no README e execute pelo clone:
 ./run-screenshot.py --interactive
 ./run-screenshot.py --check
 /usr/bin/python3 tests/test-screenshot-local.py
+dbus-run-session -- xvfb-run -a /usr/bin/python3 tests/test-new-service.py
 ```
 
 Use o Python do sistema. As preferências/cache de desenvolvimento ficam em
@@ -25,6 +26,7 @@ pelos testes; não inicia nem substitui o desktop. Execute:
 
 ```bash
 dbus-run-session -- xvfb-run -a /usr/bin/python3 tests/test-screenshot-local.py
+dbus-run-session -- xvfb-run -a /usr/bin/python3 tests/test-new-service.py
 ```
 
 Isso valida a GUI e as simulações de serviço, mas não comprova captura real
@@ -60,6 +62,7 @@ para manter compatibilidade com instalações anteriores.
 | `tools/check-version.py` | Consistência da versão entre os arquivos |
 | `tests/test-deb.py` | Integração e reprodutibilidade do pacote |
 | `tests/test-screenshot-local.py` | Testes de regressão com imagens sintéticas |
+| `tests/test-new-service.py` | Cliente contra um serviço D-Bus real com o contrato do upstream |
 | `tools/benchmark-screenshot.py` | Medições usando o serviço real |
 | `docs/VALIDATION.md` | Checklist de validação funcional em sessão real |
 | `upstream/org.cinnamon.Screenshot.xml` | Snapshot do contrato D-Bus de referência |

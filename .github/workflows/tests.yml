@@ -39,5 +39,10 @@ jobs:
           LANGUAGE: pt_BR
           GSETTINGS_BACKEND: memory
         run: dbus-run-session -- xvfb-run -a /usr/bin/python3 tests/test-screenshot-local.py
+      - name: Run new-service contract tests on a virtual display
+        env:
+          LANGUAGE: pt_BR
+          GSETTINGS_BACKEND: memory
+        run: dbus-run-session -- xvfb-run -a /usr/bin/python3 tests/test-new-service.py
       - name: Build and validate reproducible Debian package
         run: dbus-run-session -- xvfb-run -a /usr/bin/python3 tests/test-deb.py

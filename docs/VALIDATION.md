@@ -5,6 +5,12 @@ imagens sintéticas; eles **não** comprovam captura real em um compositor.
 Use este checklist em uma sessão real antes de publicar uma versão ou de
 declarar suporte a uma combinação de ambiente.
 
+Os resultados já medidos estão em [VALIDATION-RESULTS.md](VALIDATION-RESULTS.md):
+Wayland foi validado como **sem captura** (o app abre e falha de forma
+controlada) e o contrato do Cinnamon recente foi conferido contra o 6.8.4 e
+testado contra um serviço D-Bus real. O que falta é uma sessão real com
+Cinnamon ≥ 6.8.
+
 ## Preparação
 
 ```bash
@@ -21,8 +27,8 @@ em `capabilities` deve ser considerado indisponível naquela sessão.
 | Ambiente | Backend esperado em `--check` | Situação |
 | --- | --- | --- |
 | Linux Mint 22.3, Cinnamon 6.6, X11 | `LegacyBackend` | Validado |
-| Cinnamon recente, X11 | `CinnamonBackend` | Pendente de validação funcional |
-| Qualquer sessão Wayland | `X11Backend` ou erro | Sem suporte declarado |
+| Cinnamon ≥ 6.8, X11 | `CinnamonBackend` | Contrato conferido e testado; sessão real pendente |
+| Qualquer sessão Wayland | `X11Backend` | Validado como sem captura |
 
 ## Itens por sessão
 

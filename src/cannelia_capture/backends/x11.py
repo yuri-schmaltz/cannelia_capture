@@ -47,6 +47,11 @@ class X11Backend(Backend):
     def handles_clipboard(self):
         return False
 
+    def supports_screen(self):
+        """The X11 grab path needs a real X11 display; Wayland has no root window."""
+        display = Gdk.Display.get_default()
+        return display is not None and display.__gtype__.name == 'GdkX11Display'
+
     def _unsupported(self, on_done, message):
         self.last_error = message
         self.last_cancelled = False

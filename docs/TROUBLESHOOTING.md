@@ -24,6 +24,15 @@ exigem o serviço novo. Sem o serviço, o app usa o fallback X11 e explica o
 motivo quando um modo não é suportado.
 Não instale um Cinnamon de desenvolvimento apenas para executar o app.
 
+## Estou em Wayland e nenhuma captura funciona
+
+O app não tem suporte a Wayland: ele usa o fallback X11, que precisa da janela
+raiz do X11. A interface abre e desenha normalmente, mas toda captura falha com
+uma mensagem explícita e código de saída 1. `--check` mostra
+`session_type: wayland`, `capabilities.screen: false` e um aviso em `warnings`.
+Use uma sessão X11 (o padrão do Linux Mint) para capturar. Não há portal de
+captura genérico implementado.
+
 ## Os atalhos não respondem
 
 Confira **Configurações do Sistema → Teclado → Atalhos personalizados**.

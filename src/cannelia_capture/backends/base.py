@@ -29,3 +29,6 @@ class Backend:
 
     def handles_clipboard(self):
         return False
+
+    def supports_screen(self):
+        return False

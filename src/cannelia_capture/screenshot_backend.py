@@ -53,6 +53,9 @@ class Backend(GObject.Object):
     def supports_window_selection(self):
         return self._cinnamon.is_available()
 
+    def supports_screen(self):
+        return self._active().supports_screen()
+
     def handles_clipboard(self):
         return self._reporting().handles_clipboard()
 

@@ -56,7 +56,7 @@ msgstr ""
 msgid "Capture the current monitor"
 msgstr ""
 
-#: src/cannelia_capture/backends/x11.py:70
+#: src/cannelia_capture/backends/x11.py:75
 msgid "Capturing a window requires the Cinnamon screenshot service."
 msgstr ""
 
@@ -154,8 +154,8 @@ msgstr ""
 msgid "Open save folder"
 msgstr ""
 
-#: src/cannelia_capture/backends/x11.py:73
-#: src/cannelia_capture/backends/x11.py:83
+#: src/cannelia_capture/backends/x11.py:78
+#: src/cannelia_capture/backends/x11.py:88
 msgid "Picking a window requires the Cinnamon screenshot service."
 msgstr ""
 
@@ -205,7 +205,7 @@ msgstr ""
 msgid "Saving"
 msgstr ""
 
-#: src/cannelia_capture/backends/x11.py:77
+#: src/cannelia_capture/backends/x11.py:82
 msgid "Saving through the compositor requires the Cinnamon screenshot service."
 msgstr ""
 
@@ -218,7 +218,7 @@ msgstr ""
 msgid "Screenshot tool for Linux Mint and Cinnamon."
 msgstr ""
 
-#: src/cannelia_capture/backends/x11.py:80
+#: src/cannelia_capture/backends/x11.py:85
 msgid "Selecting a region requires the Cinnamon screenshot service."
 msgstr ""
 
@@ -226,7 +226,7 @@ msgstr ""
 msgid "Some capture modes are unavailable."
 msgstr ""
 
-#: src/cannelia_capture/backends/x11.py:60
+#: src/cannelia_capture/backends/x11.py:65
 msgid "The X11 fallback could not read the screen. Check that the session is X11."
 msgstr ""
 
@@ -247,11 +247,11 @@ msgstr ""
 msgid "The save folder is unavailable: %(folder)s"
 msgstr ""
 
-#: src/cannelia_capture/backends/cinnamon.py:88
+#: src/cannelia_capture/backends/cinnamon.py:91
 msgid "The screenshot service could not capture the image."
 msgstr ""
 
-#: src/cannelia_capture/backends/cinnamon.py:125
+#: src/cannelia_capture/backends/cinnamon.py:128
 msgid "The screenshot service could not save the image."
 msgstr ""
 

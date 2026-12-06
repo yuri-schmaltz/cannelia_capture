@@ -43,6 +43,9 @@ class CinnamonBackend(Backend, GObject.Object):
     def handles_clipboard(self):
         return True
 
+    def supports_screen(self):
+        return True
+
     def _tempfile(self):
         fd, path = tempfile.mkstemp(prefix='capture-', suffix='.png', dir=runtime_directory())
         os.close(fd)

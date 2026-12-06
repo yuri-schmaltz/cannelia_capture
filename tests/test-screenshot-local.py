@@ -601,6 +601,8 @@ class DiagnosticsTests(unittest.TestCase):
         self.assertEqual(report['title'], self.window.window.get_title())
         self.assertIn(report['session_type'], ('x11', 'wayland', 'unknown'))
         capabilities = report['capabilities']
+        self.assertEqual(capabilities['screen'], self.app.backend.supports_screen())
+        self.assertEqual(capabilities['monitor'], report['monitors'] > 1 and capabilities['screen'])
         self.assertEqual(capabilities['window'], self.app.backend.is_available())
         self.assertEqual(capabilities['select_window'], self.app.backend.supports_window_selection())
         self.assertEqual(capabilities['clipboard'], self.app.backend.handles_clipboard())
@@ -611,6 +613,26 @@ class DiagnosticsTests(unittest.TestCase):
             self.app.args = application._build_arg_parser().parse_args(['--area'])
             report = application.diagnostics(self.app, self.window)
         self.assertIn('area is not supported by the active backend', report['warnings'])
+
+    def test_diagnostics_do_not_claim_screen_capture_without_a_usable_display(self):
+        # Wayland has no root window, so the X11 fallback cannot capture anything.
+        with patch.object(self.app.backend, 'is_available', return_value=False), \
+             patch.object(self.app.backend, 'supports_window_selection', return_value=False), \
+             patch.object(self.app.backend, 'supports_screen', return_value=False):
+            self.app.args = application._build_arg_parser().parse_args([])
+            report = application.diagnostics(self.app, self.window)
+        self.assertFalse(report['capabilities']['screen'])
+        self.assertFalse(report['capabilities']['monitor'])
+        self.assertIn('screen is not supported by the active backend', report['warnings'])
+        self.assertTrue(any('screen capture is unavailable' in w for w in report['warnings']))
+
+    def test_x11_backend_reports_screen_support_from_the_display(self):
+        from cannelia_capture.backends.x11 import X11Backend
+        from gi.repository import Gdk
+        backend = X11Backend()
+        display = Gdk.Display.get_default()
+        expected = display is not None and display.__gtype__.name == 'GdkX11Display'
+        self.assertEqual(backend.supports_screen(), expected)
 
 
 if __name__ == '__main__':

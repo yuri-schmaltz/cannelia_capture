@@ -312,9 +312,10 @@ def diagnostics(app, window):
         'GdkX11Display': 'x11', 'GdkWaylandDisplay': 'wayland'}.get(display_name, 'unknown')
     monitors = display.get_n_monitors() if display is not None else 1
     service = backend.is_available()
+    screen = backend.supports_screen()
     capabilities = {
-        'screen': True,
-        'monitor': monitors > 1,
+        'screen': screen,
+        'monitor': monitors > 1 and screen,
         'window': service,
         'select_window': backend.supports_window_selection(),
         'area': service,
@@ -326,10 +327,15 @@ def diagnostics(app, window):
     except (OSError, ValueError) as exc:
         save = {'path': None, 'available': False, 'error': str(exc)}
     args = app.args
-    requested = {'window': args.window, 'select_window': args.select_window,
+    requested = {'screen': not any((args.window, args.select_window, args.area,
+                                    args.monitor is not None)),
+                 'window': args.window, 'select_window': args.select_window,
                  'area': args.area, 'monitor': args.monitor is not None}
     warnings = [f'{mode} is not supported by the active backend'
                 for mode, wanted in requested.items() if wanted and not capabilities[mode]]
+    if not capabilities['screen']:
+        warnings.append('screen capture is unavailable: the session is not X11 and no '
+                        'compositor screenshot service was found')
     if not save['available']:
         warnings.append('the configured save folder is unavailable')
     return {'backend': type(backend._active()).__name__,

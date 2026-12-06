@@ -23,6 +23,14 @@
   e publicação na release do GitHub.
 - Catálogo pt-BR sem entradas obsoletas e checklist de validação funcional em
   `docs/VALIDATION.md`.
+- Validação funcional em Wayland (weston 13 aninhado) registrada em
+  `docs/VALIDATION-RESULTS.md`: o app abre e renderiza, mas não captura e falha
+  com mensagem explícita.
+- `--check` não anuncia mais captura de tela quando não há display X11; a
+  capacidade vem do backend ativo e `warnings` explica a indisponibilidade.
+- Contrato `org.cinnamon.Screenshot` conferido contra o Cinnamon 6.8.4 e
+  validado por `tests/test-new-service.py`, que exercita o cliente contra um
+  serviço D-Bus real com a interface do upstream (11 testes).
 
 ## 1.0.0 — 2026-10-28
 
