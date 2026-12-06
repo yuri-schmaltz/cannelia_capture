@@ -152,6 +152,16 @@ def install(prefix, configure_shortcuts=True, isolated=False):
         for filename in ('run-screenshot.py', 'install-screenshot.py',
                          'LICENSE', 'NOTICE.md', 'AUTHORS.md', 'README.md'):
             shutil.copy2(source / filename, destination / filename)
+    # The window, the About dialog and the notifications look the icon up by name,
+    # so it must travel with the app; the menu entry needs it in the icon theme.
+    icon_source = source / 'packaging/cannelia-capture.svg'
+    if icon_source.is_file():
+        bundled = destination / APP_PATH / 'icons/cannelia-capture.svg'
+        bundled.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(icon_source, bundled)
+        theme_icon = prefix / 'share/icons/hicolor/scalable/apps/cannelia-capture.svg'
+        theme_icon.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(icon_source, theme_icon)
     launcher.parent.mkdir(parents=True, exist_ok=True)
     launcher.write_text('#!/usr/bin/python3\nimport os, runpy\n'
         + 'os.environ["CINNAMON_SCREENSHOT_STATE_DIR"] = ' + repr(str(cache)) + '\n'
@@ -164,7 +174,7 @@ def install(prefix, configure_shortcuts=True, isolated=False):
         'Name=Cannelia Capture\nName[pt_BR]=Cannelia Capture\n'
         'Comment=Capture your screen, windows or regions\nComment[pt_BR]=Capture telas, janelas ou regiões\n'
         + 'Exec="' + executable + '" --interactive\n'
-        + 'Icon=applets-screenshooter\nTerminal=false\nCategories=GTK;Utility;\nStartupNotify=false\n')
+        + 'Icon=cannelia-capture\nTerminal=false\nCategories=GTK;Utility;\nStartupNotify=false\n')
     result = subprocess.run([str(launcher), '--help'], stdout=subprocess.DEVNULL)
     if result.returncode:
         raise RuntimeError('O lançador instalado não iniciou corretamente.')
@@ -177,6 +187,9 @@ def install(prefix, configure_shortcuts=True, isolated=False):
                                        'shortcuts': backup}, indent=2) + '\n')
     if shutil.which('update-desktop-database'):
         subprocess.run(['update-desktop-database', str(desktop.parent)], check=True)
+    icon_cache = prefix / 'share/icons/hicolor'
+    if shutil.which('gtk-update-icon-cache') and icon_cache.is_dir():
+        subprocess.run(['gtk-update-icon-cache', '-q', '-t', str(icon_cache)], check=False)
     print('Instalado:', launcher)
     print('Menu: Cannelia Capture')
     return destination
@@ -191,7 +204,8 @@ def uninstall(prefix):
     launcher = prefix / 'bin/cinnamon-screenshot-local'
     if details.get('shortcuts'):
         restore_shortcuts(launcher, details['shortcuts'])
-    for path in (launcher, prefix / 'share/applications/cinnamon-screenshot-local.desktop'):
+    for path in (launcher, prefix / 'share/applications/cinnamon-screenshot-local.desktop',
+                 prefix / 'share/icons/hicolor/scalable/apps/cannelia-capture.svg'):
         if path.exists():
             path.unlink()
     shutil.rmtree(destination)

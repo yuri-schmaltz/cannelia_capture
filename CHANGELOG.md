@@ -5,6 +5,10 @@
 - Ícone do aplicativo refeito: "C" da marca com ponto de lente, em dois tons
   (canela `#dc682e` sobre grafite `#1c1c20`), com traços normalizados para
   manter leitura de 128 px até 16 px.
+- O ícone próprio passou a ser usado na janela, no diálogo Sobre, nas
+  notificações e na entrada de menu da instalação por usuário, que agora o
+  copia para o tema de ícones local; `applets-screenshooter` continua como
+  reserva quando o ícone próprio não está disponível.
 - O instalador por usuário passa a **substituir** combinações conflitantes de
   outros atalhos do sistema em vez de recusar a instalação: o atalho alheio
   continua existindo, perde apenas a combinação ocupada pelo app, e o valor

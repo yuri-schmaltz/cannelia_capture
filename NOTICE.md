@@ -36,11 +36,14 @@ do Cannelia Capture. Esses componentes também usam GPL-2.0-or-later.
 Veja [docs/CHANGES.md](docs/CHANGES.md) para uma descrição das modificações e
 [AUTHORS.md](AUTHORS.md) para os créditos.
 
-Os ícones incluídos neste repositório são derivados dos ícones distribuídos
-com o aplicativo Cinnamon e seguem a licença do código de origem. O ícone `packaging/cannelia-capture.svg` é original de yuri-schmaltz (2026),
-sob GPL-2.0-or-later, e acompanha o pacote Debian. O tema e
-o ícone `applets-screenshooter` utilizados em tempo de execução pertencem
-à instalação do usuário e não são copiados pelo instalador.
+Os ícones simbólicos incluídos neste repositório são derivados dos ícones
+distribuídos com o aplicativo Cinnamon e seguem a licença do código de origem.
+O ícone do aplicativo, `packaging/cannelia-capture.svg`, é original de
+yuri-schmaltz (2026), sob GPL-2.0-or-later: acompanha o pacote Debian e é
+copiado pelo instalador por usuário para o tema de ícones local. O tema de
+ícones e o ícone `applets-screenshooter`, usado apenas como reserva quando o
+ícone próprio não está disponível, pertencem à instalação do usuário e não são
+copiados por este projeto.
 
 Python, GTK, PyGObject, Cairo e XApp são dependências externas instaladas
 pelos repositórios da distribuição; não são incorporadas a este repositório.

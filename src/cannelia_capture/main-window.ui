@@ -6,7 +6,7 @@
     <property name="title">Cannelia Capture</property>
     <property name="default-width">560</property>
     <property name="default-height">-1</property>
-    <property name="icon-name">applets-screenshooter</property>
+    <property name="icon-name">cannelia-capture</property>
     <child>
       <object class="GtkBox" id="main_box">
         <property name="visible">True</property>

@@ -12,6 +12,22 @@ from gi.repository import Gdk, Gio, GLib, Gtk
 from .branding import APP_NAME
 from .runtime import default_file_mode
 
+ICON_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'icons')
+# Running from a checkout the icon still lives in packaging/; installers copy it into ICON_DIR.
+_CHECKOUT_PACKAGING = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'packaging')
+for _directory in (ICON_DIR, _CHECKOUT_PACKAGING):
+    if os.path.isdir(_directory):
+        Gtk.IconTheme.get_default().append_search_path(_directory)
+
+
+def app_icon_name():
+    """This app's own icon when it is installed, otherwise the Cinnamon applet icon."""
+    # has_icon() only sees the active theme; icons added through a search path need lookup.
+    theme = Gtk.IconTheme.get_default()
+    found = theme.lookup_icon('cannelia-capture', 128, 0) is not None
+    return 'cannelia-capture' if found else 'applets-screenshooter'
+
 
 _FILE_MANAGER1_BUS = 'org.freedesktop.FileManager1'
 _FILE_MANAGER1_PATH = '/org/freedesktop/FileManager1'
@@ -187,7 +203,7 @@ def _notify(title, body, on_done, path=None):
                 previous = {}
             replace_id = previous.get('id', 0) if previous.get('owner') == owner else 0
             reply = proxy.call_sync('Notify', GLib.Variant('(susssasa{sv}i)', (
-                APP_NAME, replace_id, 'applets-screenshooter' if path else 'dialog-warning',
+                APP_NAME, replace_id, app_icon_name() if path else 'dialog-warning',
                 title, body, ['open-folder', _('Open folder')] if path else [],
                 {'transient': GLib.Variant('b', True)}, 5000)),
                 Gio.DBusCallFlags.NONE, 3000, None)

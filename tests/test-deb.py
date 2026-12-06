@@ -34,6 +34,10 @@ def main():
         run('dpkg-deb', '-x', str(package), str(extracted))
         app = extracted / 'usr/share/cannelia-capture'
         assert (app / 'data/gschemas.compiled').is_file()
+        bundled_icon = app / 'src/cannelia_capture/icons/cannelia-capture.svg'
+        assert bundled_icon.is_file(), 'the app icon must ship with the code'
+        assert bundled_icon.read_bytes() == (ROOT / 'packaging/cannelia-capture.svg').read_bytes()
+        assert (extracted / 'usr/share/icons/hicolor/scalable/apps/cannelia-capture.svg').is_file()
         assert (app / 'locale/pt_BR/LC_MESSAGES/cinnamon-screenshot-local.mo').is_file()
         assert not list(extracted.rglob('*.pyc'))
         launcher = (extracted / 'usr/bin/cannelia-capture').read_text()

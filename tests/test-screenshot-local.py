@@ -83,6 +83,16 @@ class ScreenshotTests(unittest.TestCase):
                          self.app.backend.supports_window_selection())
         prefs._current_window.window.destroy()
 
+    def test_app_icon_is_resolved_and_used(self):
+        from gi.repository import Gtk
+        theme = Gtk.IconTheme.get_default()
+        self.assertIsNotNone(theme.lookup_icon('cannelia-capture', 128, 0))
+        self.assertEqual(util.app_icon_name(), 'cannelia-capture')
+        self.assertEqual(self.window.window.get_icon_name(), 'cannelia-capture')
+        self.window._on_about(None)
+        self.assertEqual(self.window._about_dialog.get_logo_icon_name(), 'cannelia-capture')
+        self.window._about_dialog.hide()
+
     def test_about_has_product_version_credits_and_gpl(self):
         from cannelia_capture.branding import APP_NAME, VERSION, PROJECT_URL
         self.window._on_about(None)
@@ -402,10 +412,18 @@ class OptimizationTests(unittest.TestCase):
             desktop = prefix / 'share/applications/cinnamon-screenshot-local.desktop'
             from gi.repository import Gio
             self.assertIsNotNone(Gio.DesktopAppInfo.new_from_filename(str(desktop)))
+            self.assertIn('Icon=cannelia-capture', desktop.read_text())
+            theme_icon = prefix / 'share/icons/hicolor/scalable/apps/cannelia-capture.svg'
+            bundled_icon = prefix / 'share/cinnamon-screenshot-local/src/cannelia_capture/icons/cannelia-capture.svg'
+            self.assertTrue(theme_icon.is_file())
+            self.assertTrue(bundled_icon.is_file())
+            self.assertEqual(theme_icon.read_bytes(), (root / 'packaging/cannelia-capture.svg').read_bytes())
+            self.assertEqual(bundled_icon.read_bytes(), theme_icon.read_bytes())
             subprocess.run(['/usr/bin/python3', str(root / 'install-screenshot.py'),
                             '--prefix', str(prefix), '--uninstall'], check=True, stdout=subprocess.DEVNULL)
             self.assertFalse(launcher.exists())
             self.assertFalse(desktop.exists())
+            self.assertFalse(theme_icon.exists())
             self.assertTrue((prefix / 'config').is_dir())
 
     def test_shortcut_install_is_idempotent_and_restores_previous_settings(self):

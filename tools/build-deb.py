@@ -33,6 +33,10 @@ def main():
         source = Path('src/cannelia_capture')
         shutil.copytree(ROOT / source, app / source, ignore=shutil.ignore_patterns('__pycache__', '*.pyc', 'po'))
         shutil.copy2(ROOT / 'run-screenshot.py', app / 'run-screenshot.py')
+        # The app resolves its own icon by name at runtime, so it ships with the code.
+        bundled_icon = app / source / 'icons/cannelia-capture.svg'
+        bundled_icon.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(ROOT / 'packaging/cannelia-capture.svg', bundled_icon)
         (app / 'data').mkdir()
         shutil.copy2(ROOT / 'data/org.cinnamon.gschema.xml', app / 'data/org.cinnamon.gschema.xml')
         subprocess.run(['glib-compile-schemas', '--strict', str(app / 'data')], check=True, env=env)

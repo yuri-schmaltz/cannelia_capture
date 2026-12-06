@@ -18,14 +18,13 @@ from .branding import APP_NAME, VERSION, PROJECT_URL
 PKGDATADIR = os.path.dirname(os.path.abspath(__file__))
 ICON_DIR = os.path.join(PKGDATADIR, 'icons')
 
-Gtk.IconTheme.get_default().append_search_path(ICON_DIR)
-
 
 class MainWindow:
     def __init__(self, app):
         self.app = app
         self.builder = load_builder(os.path.join(PKGDATADIR, 'main-window.ui'))
         self.window = self.builder.get_object('window')
+        self.window.set_icon_name(util.app_icon_name())
 
         self.mode_screen = self.builder.get_object('mode_screen')
         self.mode_monitor = self.builder.get_object('mode_monitor')
@@ -562,7 +561,7 @@ class MainWindow:
             self._about_dialog = Gtk.AboutDialog(
                 transient_for=self.window, destroy_with_parent=True,
                 program_name=APP_NAME, version=VERSION,
-                logo_icon_name='applets-screenshooter',
+                logo_icon_name=util.app_icon_name(),
                 comments=_('Screenshot tool for Linux Mint and Cinnamon.'),
                 copyright='© 2026 yuri-schmaltz\nLinux Mint / Cinnamon contributors\n'
                          + _('Licensed under GPL v2 or any later version.'),
