@@ -513,6 +513,58 @@ assert other.get_strv('binding') == ['<Super><Shift>z'], other.get_strv('binding
 
 
 
+class CaptureFolderTests(unittest.TestCase):
+    def test_folder_name_follows_the_session_language(self):
+        from cannelia_capture import prefs
+        env = {'LANGUAGE': '', 'LC_ALL': '', 'LC_MESSAGES': '', 'LANG': ''}
+        for value, expected in [('pt_BR', 'Capturas'), ('pt', 'Capturas'), ('en_US', 'Screenshots'),
+                                ('fr_FR', 'Captures'), ('de_DE', 'Bildschirmfotos'),
+                                ('zh_TW', '螢幕截圖'), ('xx_XX', 'Screenshots'), ('C', 'Screenshots')]:
+            with patch.dict(os.environ, {**env, 'LANGUAGE': value}):
+                self.assertEqual(prefs.capture_folder_name(), expected, value)
+        self.assertEqual(prefs.capture_folder_name(['es_ES']), 'Capturas')
+        self.assertEqual(prefs.capture_folder_name(['ja_JP']), 'スクリーンショット')
+        self.assertEqual(prefs.capture_folder_name([]), 'Screenshots')
+        with patch.dict(os.environ, {'LANGUAGE': 'pt_BR:pt:en'}):
+            self.assertEqual(prefs.capture_folder_name(), 'Capturas')
+
+    def test_capture_folder_is_created_inside_pictures(self):
+        from cannelia_capture import prefs
+        with tempfile.TemporaryDirectory() as temp:
+            path = prefs.default_capture_path(base=temp, name='Capturas')
+            self.assertEqual(path, os.path.join(temp, 'Capturas'))
+            prefs.ensure_directory(path)
+            self.assertTrue(os.path.isdir(path))
+            # Creating it again must not fail.
+            prefs.ensure_directory(path)
+            self.assertTrue(os.path.isdir(path))
+
+    def test_default_uri_creates_the_folder_and_migrates_the_old_default(self):
+        from cannelia_capture import prefs
+        with tempfile.TemporaryDirectory() as temp:
+            base = Path(temp) / 'Pictures'
+            base.mkdir()
+            target = base / 'Capturas'
+            from gi.repository import Gio
+            base_uri = Gio.File.new_for_path(str(base)).get_uri()
+            target_uri = Gio.File.new_for_path(str(target)).get_uri()
+
+            self.assertEqual(prefs.default_capture_uri(None, str(base), 'Capturas'), target_uri)
+            self.assertTrue(target.is_dir())
+            self.assertEqual(prefs.default_capture_uri(base_uri, str(base), 'Capturas'), target_uri)
+            self.assertIsNone(prefs.default_capture_uri(target_uri, str(base), 'Capturas'))
+            other = Path(temp) / 'Elsewhere'
+            other.mkdir()
+            other_uri = Gio.File.new_for_path(str(other)).get_uri()
+            self.assertIsNone(prefs.default_capture_uri(other_uri, str(base), 'Capturas'))
+
+    def test_configured_folder_is_never_replaced_by_the_default(self):
+        from cannelia_capture import prefs
+        with patch.object(prefs, 'get_save_directory_uri', return_value='file:///missing-capture-folder'):
+            with self.assertRaises(FileNotFoundError):
+                prefs.get_save_directory()
+
+
 class SelectionTests(unittest.TestCase):
     def test_resize_handle_and_move_keep_pixel_bounds(self):
         from cannelia_capture.selection import Selection

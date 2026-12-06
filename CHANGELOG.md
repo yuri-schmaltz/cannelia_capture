@@ -2,6 +2,11 @@
 
 ## Não lançado
 
+- A pasta padrão de capturas passou a ser uma subpasta criada dentro de
+  **Imagens**, com o nome no idioma da sessão (**Capturas** em português
+  brasileiro, `Screenshots` em inglês, e equivalentes para outros idiomas).
+  A pasta é criada automaticamente e instalações que apontavam para a própria
+  pasta Imagens são migradas; quem escolheu outra pasta mantém a escolha.
 - Ícone do aplicativo refeito: "C" da marca com ponto de lente, em dois tons
   (canela `#dc682e` sobre grafite `#1c1c20`), com traços normalizados para
   manter leitura de 128 px até 16 px.

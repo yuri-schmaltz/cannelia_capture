@@ -7,7 +7,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: src/cannelia_capture/main_window.py:187
+#: src/cannelia_capture/main_window.py:186
 msgid "About Cannelia Capture"
 msgstr ""
 
@@ -15,19 +15,19 @@ msgstr ""
 msgid "Another capture is already in progress."
 msgstr ""
 
-#: src/cannelia_capture/prefs.py:150
+#: src/cannelia_capture/prefs.py:246
 msgid "Autosave to default folder"
 msgstr ""
 
-#: src/cannelia_capture/prefs.py:148
+#: src/cannelia_capture/prefs.py:244
 msgid "Behavior"
 msgstr ""
 
-#: src/cannelia_capture/main_window.py:486
+#: src/cannelia_capture/main_window.py:485
 msgid "Cancel"
 msgstr ""
 
-#: src/cannelia_capture/main_window.py:286
+#: src/cannelia_capture/main_window.py:285
 #: src/cannelia_capture/main-window.ui
 msgid "Capture"
 msgstr ""
@@ -40,11 +40,11 @@ msgstr ""
 msgid "Capture all monitors"
 msgstr ""
 
-#: src/cannelia_capture/util.py:131
+#: src/cannelia_capture/util.py:147
 msgid "Capture failed"
 msgstr ""
 
-#: src/cannelia_capture/prefs.py:128
+#: src/cannelia_capture/prefs.py:224
 msgid "Capture settings"
 msgstr ""
 
@@ -60,12 +60,12 @@ msgstr ""
 msgid "Capturing a window requires the Cinnamon screenshot service."
 msgstr ""
 
-#: src/cannelia_capture/main_window.py:536
-#: src/cannelia_capture/util.py:126
+#: src/cannelia_capture/main_window.py:535
+#: src/cannelia_capture/util.py:142
 msgid "Copied"
 msgstr ""
 
-#: src/cannelia_capture/main_window.py:454
+#: src/cannelia_capture/main_window.py:453
 msgid "Copied to clipboard"
 msgstr ""
 
@@ -73,11 +73,11 @@ msgstr ""
 msgid "Copy"
 msgstr ""
 
-#: src/cannelia_capture/main_window.py:538
+#: src/cannelia_capture/main_window.py:537
 msgid "Copy failed"
 msgstr ""
 
-#: src/cannelia_capture/prefs.py:154
+#: src/cannelia_capture/prefs.py:250
 msgid "Copy to clipboard when saving"
 msgstr ""
 
@@ -93,15 +93,15 @@ msgstr ""
 msgid "Crop to selection"
 msgstr ""
 
-#: src/cannelia_capture/prefs.py:112
+#: src/cannelia_capture/prefs.py:208
 msgid "Default file type"
 msgstr ""
 
-#: src/cannelia_capture/prefs.py:107
+#: src/cannelia_capture/prefs.py:203
 msgid "Default save folder"
 msgstr ""
 
-#: src/cannelia_capture/prefs.py:130
+#: src/cannelia_capture/prefs.py:226
 msgid "Delay (seconds)"
 msgstr ""
 
@@ -109,7 +109,7 @@ msgstr ""
 msgid "Entire screen"
 msgstr ""
 
-#: src/cannelia_capture/main_window.py:514
+#: src/cannelia_capture/main_window.py:513
 msgid "Failed to save screenshot"
 msgstr ""
 
@@ -117,19 +117,19 @@ msgstr ""
 msgid "Fit"
 msgstr ""
 
-#: src/cannelia_capture/prefs.py:135
+#: src/cannelia_capture/prefs.py:231
 msgid "Include pointer"
 msgstr ""
 
-#: src/cannelia_capture/prefs.py:139
+#: src/cannelia_capture/prefs.py:235
 msgid "Include window shadow"
 msgstr ""
 
-#: src/cannelia_capture/prefs.py:124
+#: src/cannelia_capture/prefs.py:220
 msgid "Launch file manager after saving"
 msgstr ""
 
-#: src/cannelia_capture/main_window.py:568
+#: src/cannelia_capture/main_window.py:567
 msgid "Licensed under GPL v2 or any later version."
 msgstr ""
 
@@ -141,16 +141,16 @@ msgstr ""
 msgid "Monitor"
 msgstr ""
 
-#: src/cannelia_capture/main_window.py:286
+#: src/cannelia_capture/main_window.py:285
 msgid "New capture"
 msgstr ""
 
-#: src/cannelia_capture/util.py:191
+#: src/cannelia_capture/util.py:207
 #: src/cannelia_capture/main-window.ui
 msgid "Open folder"
 msgstr ""
 
-#: src/cannelia_capture/main_window.py:180
+#: src/cannelia_capture/main_window.py:179
 msgid "Open save folder"
 msgstr ""
 
@@ -164,8 +164,8 @@ msgstr ""
 msgid "Picking a window requires the new Cinnamon screenshot service."
 msgstr ""
 
-#: src/cannelia_capture/main_window.py:184
-#: src/cannelia_capture/prefs.py:94
+#: src/cannelia_capture/main_window.py:183
+#: src/cannelia_capture/prefs.py:190
 msgid "Preferences"
 msgstr ""
 
@@ -181,27 +181,27 @@ msgstr ""
 msgid "Region"
 msgstr ""
 
-#: src/cannelia_capture/main_window.py:260
-#: src/cannelia_capture/main_window.py:459
-#: src/cannelia_capture/main_window.py:485
+#: src/cannelia_capture/main_window.py:259
+#: src/cannelia_capture/main_window.py:458
+#: src/cannelia_capture/main_window.py:484
 #: src/cannelia_capture/main-window.ui
 msgid "Save"
 msgstr ""
 
-#: src/cannelia_capture/main_window.py:482
+#: src/cannelia_capture/main_window.py:481
 msgid "Save Screenshot"
 msgstr ""
 
-#: src/cannelia_capture/main_window.py:540
+#: src/cannelia_capture/main_window.py:539
 msgid "Save as…"
 msgstr ""
 
-#: src/cannelia_capture/main_window.py:534
-#: src/cannelia_capture/util.py:124
+#: src/cannelia_capture/main_window.py:533
+#: src/cannelia_capture/util.py:140
 msgid "Saved in %(folder)s"
 msgstr ""
 
-#: src/cannelia_capture/prefs.py:103
+#: src/cannelia_capture/prefs.py:199
 msgid "Saving"
 msgstr ""
 
@@ -209,12 +209,12 @@ msgstr ""
 msgid "Saving through the compositor requires the Cinnamon screenshot service."
 msgstr ""
 
-#: src/cannelia_capture/main_window.py:489
-#: src/cannelia_capture/util.py:89
+#: src/cannelia_capture/main_window.py:488
+#: src/cannelia_capture/util.py:105
 msgid "Screenshot"
 msgstr ""
 
-#: src/cannelia_capture/main_window.py:566
+#: src/cannelia_capture/main_window.py:565
 msgid "Screenshot tool for Linux Mint and Cinnamon."
 msgstr ""
 
@@ -230,7 +230,7 @@ msgstr ""
 msgid "The X11 fallback could not read the screen. Check that the session is X11."
 msgstr ""
 
-#: src/cannelia_capture/util.py:50
+#: src/cannelia_capture/util.py:66
 msgid "The clipboard is unavailable."
 msgstr ""
 
@@ -239,11 +239,11 @@ msgid "The image could not be captured. Check the capture service and try again.
 msgstr ""
 
 #: src/cannelia_capture/application.py:290
-#: src/cannelia_capture/util.py:54
+#: src/cannelia_capture/util.py:70
 msgid "The image could not be copied to the clipboard."
 msgstr ""
 
-#: src/cannelia_capture/prefs.py:57
+#: src/cannelia_capture/prefs.py:152
 msgid "The save folder is unavailable: %(folder)s"
 msgstr ""
 
@@ -267,7 +267,7 @@ msgstr ""
 msgid "Undo last edit"
 msgstr ""
 
-#: src/cannelia_capture/prefs.py:158
+#: src/cannelia_capture/prefs.py:254
 msgid "Use a flash"
 msgstr ""
 

@@ -13,7 +13,7 @@ Licença: **GPL-2.0-or-later**. A origem do código e os créditos estão em
 ## Recursos
 
 - Captura da tela inteira, monitor atual, janela ativa ou região selecionada.
-- Salvamento automático na pasta **Imagens** do usuário, ativado por padrão.
+- Salvamento automático na subpasta de capturas da pasta **Imagens** do usuário, ativado por padrão.
 - Cópia para a área de transferência ao salvar, ativada por padrão.
 - Flash de confirmação, respeitando a preferência do aplicativo.
 - Temporizador de 0 a 3.600 segundos nas Preferências.
@@ -169,9 +169,10 @@ ajuste as combinações em **Configurações do Sistema → Teclado → Atalhos 
 Atalhos personalizados**.
 
 Na GUI, escolha o tipo de captura e clique em **Capturar**. Com os padrões
-iniciais, o arquivo será salvo em Imagens e copiado para a área de
-transferência. A prévia continua disponível para edição. Nas capturas por
-atalho, o editor não abre quando o salvamento automático está ativo.
+iniciais, o arquivo será salvo na subpasta de capturas dentro de Imagens e
+copiado para a área de transferência. A prévia continua disponível para edição.
+Nas capturas por atalho, o editor não abre quando o salvamento automático está
+ativo.
 
 Para recortar, arraste sobre a imagem, ajuste as oito alças ou mova a seleção
 por seu interior e clique em **Recortar**. O tamanho aparece em pixels.
@@ -192,6 +193,14 @@ Abra **Menu ⋮ → Preferências** para configurar:
 
 As preferências são lidas a cada captura, inclusive pelos atalhos. Uma pasta
 inválida gera erro; o app não troca silenciosamente o destino pela pasta pessoal.
+
+A pasta padrão é uma subpasta criada dentro de **Imagens**, com o nome no idioma
+da sessão: **Capturas** em português brasileiro, `Screenshots` em inglês,
+`Captures` em francês, `Bildschirmfotos` em alemão, `Schermate` em italiano,
+`Снимки экрана` em russo, `スクリーンショット` em japonês, e assim por diante
+(`LANGUAGE`, `LC_MESSAGES` ou `LANG`). A pasta é criada automaticamente quando
+falta. Instalações que ainda apontavam para a própria pasta Imagens são migradas
+para a subpasta; quem escolheu outra pasta mantém a escolha.
 Os arquivos são gravados com as permissões definidas pelo umask do usuário
 (normalmente `0644`), inclusive nas capturas gravadas direto pelo compositor.
 

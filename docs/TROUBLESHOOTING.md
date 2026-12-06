@@ -50,6 +50,9 @@ na remoção; a saída do instalador lista o que foi substituído.
 ## A imagem não apareceu na pasta esperada
 
 Confira o destino nas Preferências e se o salvamento automático está ativo.
+Por padrão o destino é a subpasta de capturas dentro de **Imagens** — o nome
+acompanha o idioma da sessão (**Capturas** em português brasileiro,
+`Screenshots` em inglês, e assim por diante) e a pasta é criada quando falta.
 Uma pasta removida, um volume desmontado ou falta de permissão gera erro.
 O app não salva em outra pasta silenciosamente. No editor, Salvar permite
 escolher outro destino mesmo quando a pasta padrão ficou indisponível.

@@ -21,10 +21,105 @@ AUTOSAVE_TO_CLIPBOARD_KEY = 'autosave-to-clipboard'
 USE_FLASH_KEY = 'use-flash'
 
 settings = Gio.Settings.new(SCHEMA_ID)
-if not settings.get_string(SAVE_DIRECTORY_KEY):
-    path = GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_PICTURES) or GLib.get_home_dir()
-    if path:
-        settings.set_string(SAVE_DIRECTORY_KEY, Gio.File.new_for_path(path).get_uri())
+
+# Name of the capture folder created inside the user's Pictures folder, per language.
+CAPTURE_FOLDER_NAMES = {
+    'pt': 'Capturas',
+    'es': 'Capturas',
+    'gl': 'Capturas',
+    'ca': 'Captures',
+    'en': 'Screenshots',
+    'fr': 'Captures',
+    'de': 'Bildschirmfotos',
+    'it': 'Schermate',
+    'nl': 'Schermafbeeldingen',
+    'pl': 'Zrzuty ekranu',
+    'cs': 'Snímky obrazovky',
+    'sk': 'Snímky obrazovky',
+    'hu': 'Képernyőképek',
+    'ro': 'Capturi de ecran',
+    'sv': 'Skärmbilder',
+    'nb': 'Skjermbilder',
+    'da': 'Skærmbilleder',
+    'fi': 'Näyttökuvat',
+    'el': 'Στιγμιότυπα οθόνης',
+    'tr': 'Ekran görüntüleri',
+    'ru': 'Снимки экрана',
+    'uk': 'Знімки екрана',
+    'ar': 'لقطات الشاشة',
+    'he': 'צילומי מסך',
+    'hi': 'स्क्रीनशॉट',
+    'id': 'Tangkapan layar',
+    'vi': 'Ảnh chụp màn hình',
+    'th': 'ภาพหน้าจอ',
+    'ja': 'スクリーンショット',
+    'ko': '스크린샷',
+    'zh': '屏幕截图',
+    'zh_TW': '螢幕截圖',
+    'zh_HK': '螢幕截圖',
+}
+
+
+def session_languages():
+    """Languages of the session, most preferred first, as locale names."""
+    for variable in ('LANGUAGE', 'LC_ALL', 'LC_MESSAGES', 'LANG'):
+        for entry in os.environ.get(variable, '').split(':'):
+            entry = entry.split('.')[0].split('@')[0].strip()
+            if entry and entry not in ('C', 'POSIX'):
+                yield entry
+
+
+def capture_folder_name(languages=None):
+    """Folder name for the session language, falling back to English."""
+    for entry in (session_languages() if languages is None else languages):
+        if entry in CAPTURE_FOLDER_NAMES:
+            return CAPTURE_FOLDER_NAMES[entry]
+        base = entry.split('_')[0]
+        if base in CAPTURE_FOLDER_NAMES:
+            return CAPTURE_FOLDER_NAMES[base]
+    return CAPTURE_FOLDER_NAMES['en']
+
+
+def pictures_directory():
+    return GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_PICTURES) or GLib.get_home_dir()
+
+
+def ensure_directory(path):
+    try:
+        os.makedirs(path, exist_ok=True)
+    except OSError:
+        pass  # get_save_directory() reports it as unavailable instead of saving elsewhere
+    return path
+
+
+def default_capture_path(base=None, name=None):
+    base = base or pictures_directory()
+    if not base:
+        return None
+    return os.path.join(base, name or capture_folder_name())
+
+
+def default_capture_uri(current_uri=None, base=None, name=None):
+    """URI to store for the capture folder, or None when the setting must stay as it is."""
+    base = base or pictures_directory()
+    if not base:
+        return None
+    path = ensure_directory(os.path.join(base, name or capture_folder_name()))
+    if not current_uri:
+        return Gio.File.new_for_path(path).get_uri()
+    try:
+        current_path = Gio.File.new_for_uri(current_uri).get_path()
+    except Exception:
+        return None
+    if current_path and os.path.normpath(current_path) == os.path.normpath(base):
+        # Installs still pointing at the old default (Pictures itself) move into the folder.
+        return Gio.File.new_for_path(path).get_uri()
+    return None
+
+
+_initial_uri = default_capture_uri(settings.get_string(SAVE_DIRECTORY_KEY))
+if _initial_uri:
+    settings.set_string(SAVE_DIRECTORY_KEY, _initial_uri)
 
 def get_delay():
     return settings.get_int(DELAY_KEY)
@@ -55,7 +150,8 @@ def get_save_directory():
         if path and os.path.isdir(path):
             return path
         raise FileNotFoundError(_('The save folder is unavailable: %(folder)s') % {'folder': uri})
-    return GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_PICTURES) or GLib.get_home_dir()
+    path = default_capture_path()
+    return ensure_directory(path) if path else GLib.get_home_dir()
 
 def get_default_file_type():
     return settings.get_string(DEFAULT_FILE_TYPE_KEY) or 'png'
