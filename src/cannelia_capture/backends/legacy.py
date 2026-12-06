@@ -11,15 +11,20 @@ import os
 
 from gi.repository import Gio, GLib, GObject
 
-from backends.cinnamon import CinnamonBackend
-import prefs
+from .cinnamon import CinnamonBackend
+from .. import prefs
 
 
 class LegacyBackend(CinnamonBackend):
     clipboard_via_gtk = True
 
+    def handles_clipboard(self):
+        return False
+
     def _file_parameters(self, mode, path, include_pointer, include_shadow,
                          copy_to_clipboard, area_rect=None, window_id=None):
+        if window_id is not None:
+            raise ValueError(_('Picking a window requires the new Cinnamon screenshot service.'))
         if area_rect is not None:
             return 'ScreenshotArea', GLib.Variant('(iiiibs)', (*area_rect, prefs.get_use_flash(), path))
         if mode == 'window':
@@ -57,5 +62,13 @@ class LegacyBackend(CinnamonBackend):
                    GLib.Variant('(iiiibs)', (x, y, w, h, prefs.get_use_flash(), path)),
                    lambda result: self._deliver_image(path, result, on_done))
 
+    def screenshot_window_by_id(self, window_id, include_pointer, include_shadow, on_done, copy_to_clipboard=False):
+        self._window_selection_unavailable(on_done)
+
     def select_window(self, on_done):
+        self._window_selection_unavailable(on_done)
+
+    def _window_selection_unavailable(self, on_done):
+        self.last_error = _('Picking a window requires the new Cinnamon screenshot service.')
+        self.last_cancelled = False
         on_done(None)

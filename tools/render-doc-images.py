@@ -8,11 +8,10 @@ import runpy
 ROOT = Path(__file__).resolve().parents[1]
 runpy.run_path(str(ROOT / 'run-screenshot.py'))['prepare']()
 
-import application
-import prefs
+from cannelia_capture import application, prefs
 import cairo
 from gi.repository import Gdk, GLib, Gtk
-from main_window import MainWindow
+from cannelia_capture.main_window import MainWindow
 
 
 def main():

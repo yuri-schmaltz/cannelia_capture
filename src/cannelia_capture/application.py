@@ -6,21 +6,20 @@ import json
 import os
 import time
 
-from cli import build_arg_parser as _build_arg_parser
+from .cli import build_arg_parser as _build_arg_parser
 
-from localization import initialize
+from .localization import initialize
 initialize()
 
 import gi
 gi.require_version('Gtk', '3.0')
-from gi.repository import GLib, Gtk
+gi.require_version('Gdk', '3.0')
+from gi.repository import Gdk, GLib, Gtk
 
-import screenshot_backend
-import prefs
-import util
-from branding import APP_NAME
-from capture_result import SavedCapture
-from runtime import CaptureLock
+from . import prefs, screenshot_backend, util
+from .branding import APP_NAME
+from .capture_result import SavedCapture
+from .runtime import CaptureLock
 
 GLib.set_application_name(APP_NAME)
 
@@ -192,7 +191,7 @@ class ScreenshotApplication:
             schedule(do_capture)
 
     def _run_window(self):
-        from main_window import MainWindow
+        from .main_window import MainWindow
         win = MainWindow(self)
         win.run()
 
@@ -216,7 +215,7 @@ class ScreenshotApplication:
                 else:
                     self.quit()
                 return
-            from main_window import MainWindow
+            from .main_window import MainWindow
             win = MainWindow(self)
             win.show_with_pixbuf(pixbuf)
 
@@ -304,6 +303,48 @@ class ScreenshotApplication:
 
 
 
+def diagnostics(app, window):
+    """Describe the environment and what the active backend can actually do."""
+    backend = app.backend
+    display = Gdk.Display.get_default()
+    display_name = display.__gtype__.name if display is not None else None
+    session = os.environ.get('XDG_SESSION_TYPE') or {
+        'GdkX11Display': 'x11', 'GdkWaylandDisplay': 'wayland'}.get(display_name, 'unknown')
+    monitors = display.get_n_monitors() if display is not None else 1
+    service = backend.is_available()
+    capabilities = {
+        'screen': True,
+        'monitor': monitors > 1,
+        'window': service,
+        'select_window': backend.supports_window_selection(),
+        'area': service,
+        'clipboard': backend.handles_clipboard(),
+    }
+    try:
+        directory = prefs.get_save_directory()
+        save = {'path': directory, 'available': os.path.isdir(directory)}
+    except (OSError, ValueError) as exc:
+        save = {'path': None, 'available': False, 'error': str(exc)}
+    args = app.args
+    requested = {'window': args.window, 'select_window': args.select_window,
+                 'area': args.area, 'monitor': args.monitor is not None}
+    warnings = [f'{mode} is not supported by the active backend'
+                for mode, wanted in requested.items() if wanted and not capabilities[mode]]
+    if not save['available']:
+        warnings.append('the configured save folder is unavailable')
+    return {'backend': type(backend._active()).__name__,
+            'service_available': service,
+            'title': window.window.get_title(),
+            'module': __file__,
+            'session_type': session,
+            'display': display_name,
+            'desktop': os.environ.get('XDG_CURRENT_DESKTOP', ''),
+            'monitors': monitors,
+            'capabilities': capabilities,
+            'save_directory': save,
+            'warnings': warnings}
+
+
 def main():
     parser = _build_arg_parser()
     args = parser.parse_args()
@@ -320,11 +361,9 @@ def main():
 
     app = ScreenshotApplication(args)
     if args.check:
-        from main_window import MainWindow
+        from .main_window import MainWindow
         window = MainWindow(app)
-        print(json.dumps({'backend': type(app.backend._active()).__name__,
-                          'service_available': app.backend.is_available(),
-                          'title': window.window.get_title(), 'module': __file__}))
+        print(json.dumps(diagnostics(app, window)))
         window.window.destroy()
         return 0
     if args.select_window and not app.backend.supports_window_selection():

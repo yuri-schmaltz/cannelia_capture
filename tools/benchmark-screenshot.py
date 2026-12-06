@@ -28,9 +28,7 @@ def main():
         subprocess.run([str(root / 'run-screenshot.py'), '--help'], check=True, stdout=subprocess.DEVNULL)
         startup.append((time.perf_counter()-started)*1000)
     runpy.run_path(str(root / 'run-screenshot.py'))['prepare']()
-    import application
-    import prefs
-    import util
+    from cannelia_capture import application, prefs, util
     from gi.repository import GLib, GdkPixbuf
     backend = application.screenshot_backend.Backend()
     if not backend.is_available():

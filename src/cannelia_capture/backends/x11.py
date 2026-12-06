@@ -5,7 +5,7 @@ import gi
 gi.require_version('Gtk', '3.0')
 from gi.repository import Gdk, GLib
 
-from backends.base import Backend
+from .base import Backend
 
 
 def _grab_root(x=0, y=0, w=None, h=None):
@@ -36,10 +36,48 @@ class X11Backend(Backend):
     require the cinnamon service. include_pointer is ignored — the X11
     grab path does not overlay the cursor. Results are delivered on the
     main loop's next idle iteration so the call shape matches the async
-    DBus-backed implementation."""
+    DBus-backed implementation. Every unsupported or failed call records
+    last_error so the caller reports the real reason instead of a generic
+    capture failure."""
+
+    def __init__(self):
+        self.last_error = None
+        self.last_cancelled = False
+
+    def handles_clipboard(self):
+        return False
+
+    def _unsupported(self, on_done, message):
+        self.last_error = message
+        self.last_cancelled = False
+        _deliver(on_done, None)
+
+    def _grab(self, on_done, *args):
+        self.last_error = None
+        self.last_cancelled = False
+        pixbuf = _grab_root(*args)
+        if pixbuf is None:
+            self.last_error = _('The X11 fallback could not read the screen. Check that the session is X11.')
+        _deliver(on_done, pixbuf)
 
     def screenshot(self, include_pointer, on_done, copy_to_clipboard=False):
-        _deliver(on_done, _grab_root())
+        self._grab(on_done)
 
     def screenshot_area(self, x, y, w, h, include_pointer, on_done, copy_to_clipboard=False):
-        _deliver(on_done, _grab_root(x, y, w, h))
+        self._grab(on_done, x, y, w, h)
+
+    def screenshot_window(self, include_pointer, include_shadow, on_done, copy_to_clipboard=False):
+        self._unsupported(on_done, _('Capturing a window requires the Cinnamon screenshot service.'))
+
+    def screenshot_window_by_id(self, window_id, include_pointer, include_shadow, on_done, copy_to_clipboard=False):
+        self._unsupported(on_done, _('Picking a window requires the Cinnamon screenshot service.'))
+
+    def capture_file(self, mode, path, include_pointer, include_shadow, on_done,
+                     copy_to_clipboard=False, area_rect=None, window_id=None):
+        self._unsupported(on_done, _('Saving through the compositor requires the Cinnamon screenshot service.'))
+
+    def select_area(self, on_done):
+        self._unsupported(on_done, _('Selecting a region requires the Cinnamon screenshot service.'))
+
+    def select_window(self, on_done):
+        self._unsupported(on_done, _('Picking a window requires the Cinnamon screenshot service.'))

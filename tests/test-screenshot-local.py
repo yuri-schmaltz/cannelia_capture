@@ -19,11 +19,11 @@ atexit.register(runtime_temp.cleanup)
 os.environ['CINNAMON_SCREENSHOT_RUNTIME_BASE'] = runtime_temp.name
 runpy.run_path(str(root / 'run-screenshot.py'))['prepare']()
 
-import application
+from cannelia_capture import application
 from gi.repository import GdkPixbuf, GLib, Gtk
-from main_window import MainWindow
-from backends.legacy import LegacyBackend
-import util
+from cannelia_capture.main_window import MainWindow
+from cannelia_capture.backends.legacy import LegacyBackend
+from cannelia_capture import util
 
 
 class ScreenshotTests(unittest.TestCase):
@@ -73,7 +73,7 @@ class ScreenshotTests(unittest.TestCase):
 
     def test_local_resources_and_preferences(self):
         self.assertIsInstance(self.window.window, Gtk.Window)
-        import prefs
+        from cannelia_capture import prefs
         prefs.open_preferences(self.window.window, self.app.backend)
         self.assertIsInstance(prefs._current_window.window, Gtk.Window)
         self.assertTrue(prefs._current_window.delay_control.is_ancestor(prefs._current_window.window))
@@ -84,7 +84,7 @@ class ScreenshotTests(unittest.TestCase):
         prefs._current_window.window.destroy()
 
     def test_about_has_product_version_credits_and_gpl(self):
-        from branding import APP_NAME, VERSION, PROJECT_URL
+        from cannelia_capture.branding import APP_NAME, VERSION, PROJECT_URL
         self.window._on_about(None)
         about = self.window._about_dialog
         self.assertEqual(about.get_program_name(), APP_NAME)
@@ -106,7 +106,7 @@ class ScreenshotTests(unittest.TestCase):
         backend = LegacyBackend()
         calls = []
         backend._call = lambda method, params, done: calls.append((method, params))
-        with patch('prefs.get_use_flash', return_value=True):
+        with patch('cannelia_capture.prefs.get_use_flash', return_value=True):
             backend.screenshot(True, lambda image: None)
             backend.screenshot_window(True, False, lambda image: None)
             backend.screenshot_area(1, 2, 3, 4, False, lambda image: None)
@@ -121,7 +121,7 @@ class ScreenshotTests(unittest.TestCase):
         backend._call = lambda method, params, done: calls.append(params.unpack())
         for enabled in (False, True):
             calls.clear()
-            with patch('prefs.get_use_flash', return_value=enabled):
+            with patch('cannelia_capture.prefs.get_use_flash', return_value=enabled):
                 backend.screenshot(False, lambda image: None)
                 backend.screenshot_window(False, True, lambda image: None)
                 backend.screenshot_area(0, 0, 10, 10, False, lambda image: None)
@@ -147,9 +147,9 @@ class ScreenshotTests(unittest.TestCase):
             self.assertIsNone(self.window.builder.get_object(name))
 
     def test_capture_reads_preferences_without_reopening_main_window(self):
-        with patch('prefs.get_delay', return_value=7), \
-             patch('prefs.get_include_pointer', return_value=True), \
-             patch('prefs.get_include_shadow', return_value=False), \
+        with patch('cannelia_capture.prefs.get_delay', return_value=7), \
+             patch('cannelia_capture.prefs.get_include_pointer', return_value=True), \
+             patch('cannelia_capture.prefs.get_include_shadow', return_value=False), \
              patch.object(self.app, 'capture') as capture:
             self.window._capture()
             self.assertEqual(capture.call_args.args[:4], ('screen', True, False, 7))
@@ -169,7 +169,7 @@ class ScreenshotTests(unittest.TestCase):
         self.assertEqual(self.app._exit_code, 1)
 
     def test_saving_keeps_preview_and_offers_saved_file(self):
-        import prefs
+        from cannelia_capture import prefs
         with tempfile.TemporaryDirectory() as temp, \
              patch.object(prefs, 'get_autosave_to_clipboard', return_value=True), \
              patch.object(prefs, 'get_launch_file_manager', return_value=False), \
@@ -189,7 +189,7 @@ class ScreenshotTests(unittest.TestCase):
             self.assertFalse(self.window.status_row.get_visible())
 
     def test_clipboard_failure_does_not_hide_successful_save(self):
-        import prefs
+        from cannelia_capture import prefs
         with tempfile.TemporaryDirectory() as temp, \
              patch.object(prefs, 'get_autosave_to_clipboard', return_value=True), \
              patch.object(prefs, 'get_launch_file_manager', return_value=False), \
@@ -212,7 +212,7 @@ class ScreenshotTests(unittest.TestCase):
         self.assertEqual((self.window._pixbuf.get_width(), self.window._pixbuf.get_height()), (60, 40))
 
     def test_missing_folder_keeps_editable_preview_and_reports_problem(self):
-        import prefs
+        from cannelia_capture import prefs
         with patch.object(prefs, 'get_save_directory', side_effect=FileNotFoundError('folder missing')):
             self.window._set_preview(self.pixbuf)
         self.assertIs(self.window._pixbuf, self.pixbuf)
@@ -240,7 +240,7 @@ class ScreenshotTests(unittest.TestCase):
 class OptimizationTests(unittest.TestCase):
     def test_modern_direct_calls_match_the_actual_cinnamon_dbus_contract(self):
         import xml.etree.ElementTree as ET
-        from backends.cinnamon import CinnamonBackend
+        from cannelia_capture.backends.cinnamon import CinnamonBackend
         xml = (root / 'upstream/org.cinnamon.Screenshot.xml').read_text()
         methods = {m.get('name'): '('+''.join(a.get('type') for a in m.findall('arg')
                     if a.get('direction') == 'in')+')' for m in ET.fromstring(xml).iter('method')}
@@ -261,7 +261,7 @@ class OptimizationTests(unittest.TestCase):
         self.assertEqual(before, compiled.stat().st_mtime_ns)
 
     def test_unavailable_save_folder_is_reported(self):
-        import prefs
+        from cannelia_capture import prefs
         with patch.object(prefs, 'get_save_directory_uri', return_value='file:///missing-capture-folder'):
             with self.assertRaises(FileNotFoundError):
                 prefs.get_save_directory()
@@ -290,11 +290,11 @@ class OptimizationTests(unittest.TestCase):
                 Path(path).unlink()
 
     def test_capture_lock_excludes_other_processes_and_recovers(self):
-        from runtime import CaptureLock
+        from cannelia_capture.runtime import CaptureLock
         lock = CaptureLock()
         self.assertTrue(lock.acquire())
-        code = ('import sys; sys.path.insert(0, ' + repr(str(root / 'src/cannelia_capture')) + '); '
-                'from runtime import CaptureLock; lock=CaptureLock(); print(lock.acquire())')
+        code = ('import sys; sys.path.insert(0, ' + repr(str(root / 'src')) + '); '
+                'from cannelia_capture.runtime import CaptureLock; lock=CaptureLock(); print(lock.acquire())')
         try:
             result = subprocess.check_output(['/usr/bin/python3', '-c', code], text=True)
             self.assertEqual(result.strip(), 'False')
@@ -304,7 +304,7 @@ class OptimizationTests(unittest.TestCase):
         self.assertEqual(result.strip(), 'True')
 
     def test_direct_png_avoids_decode_and_second_save(self):
-        from capture_result import SavedCapture
+        from cannelia_capture.capture_result import SavedCapture
         backend = LegacyBackend()
         image = GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB, False, 8, 2, 2)
         image.fill(0x112233ff)
@@ -374,7 +374,7 @@ class OptimizationTests(unittest.TestCase):
         proxy.get_name_owner.return_value = ':1.notify'
         first_done, second_done = MagicMock(), MagicMock()
         with tempfile.TemporaryDirectory() as temp, \
-             patch('runtime.runtime_directory', return_value=Path(temp)), \
+             patch('cannelia_capture.runtime.runtime_directory', return_value=Path(temp)), \
              patch.object(util.Gio.DBusProxy, 'new_for_bus_sync', return_value=proxy), \
              patch.object(util, 'show_in_file_manager') as reveal:
             util.notify_saved('/tmp/first.png', False, first_done)
@@ -447,7 +447,7 @@ else:
 
 class SelectionTests(unittest.TestCase):
     def test_resize_handle_and_move_keep_pixel_bounds(self):
-        from selection import Selection
+        from cannelia_capture.selection import Selection
         selection = Selection(400, 300)
         selection.begin(20, 30)
         selection.end(180, 130)
@@ -460,7 +460,7 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(selection.rect, (170, 140, 230, 160))
 
     def test_all_eight_handles_and_clipping(self):
-        from selection import Selection
+        from cannelia_capture.selection import Selection
         for handle in ('nw','n','ne','e','se','s','sw','w'):
             selection = Selection(100, 100)
             selection.rect = (20, 20, 60, 60)
@@ -475,6 +475,142 @@ class SelectionTests(unittest.TestCase):
             self.assertLessEqual(top+height, 100)
             self.assertGreater(width, 0)
             self.assertGreater(height, 0)
+
+
+class DiagnosticsTests(unittest.TestCase):
+    def setUp(self):
+        self.app = application.ScreenshotApplication(
+            application._build_arg_parser().parse_args(['--interactive']))
+        self.app.quit = lambda: None
+        self.window = MainWindow(self.app)
+
+    def tearDown(self):
+        self.window.window.destroy()
+        self.app._capture_lock.release()
+
+    @staticmethod
+    def drain():
+        context = GLib.MainContext.default()
+        while context.pending():
+            context.iteration(False)
+
+    def test_saved_files_use_umask_permissions(self):
+        import stat
+        from cannelia_capture.runtime import default_file_mode
+        pixbuf = GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB, False, 8, 8, 8)
+        pixbuf.fill(0x112233ff)
+        expected = default_file_mode()
+        with tempfile.TemporaryDirectory() as temp:
+            path = str(Path(temp) / 'permissions.png')
+            util.save_pixbuf(pixbuf, path)
+            self.assertEqual(stat.S_IMODE(os.stat(path).st_mode), expected)
+
+    def test_direct_capture_reserves_destination_with_umask_permissions(self):
+        import stat
+        from cannelia_capture.runtime import default_file_mode
+        backend = LegacyBackend()
+        modes = []
+        with tempfile.TemporaryDirectory() as temp:
+            path = str(Path(temp) / 'reserved.png')
+            def capture(method, parameters, done):
+                modes.append(stat.S_IMODE(os.stat(path).st_mode))
+                done((False, path))
+            with patch.object(backend, '_call', side_effect=capture):
+                backend.capture_file('screen', path, False, False, lambda result: None)
+        self.assertEqual(modes, [default_file_mode()])
+
+    def test_error_and_clipboard_come_from_the_backend_that_ran(self):
+        backend = self.app.backend
+        cinnamon = backend._cinnamon
+        with patch.object(cinnamon, 'is_available', return_value=True), \
+             patch.object(backend._legacy, 'is_available', return_value=False), \
+             patch.object(cinnamon, '_call', side_effect=lambda method, params, done: done(None)):
+            backend.screenshot(False, lambda result: None)
+        cinnamon.last_error = 'service failed'
+        cinnamon.last_cancelled = True
+        with patch.object(cinnamon, 'is_available', return_value=False), \
+             patch.object(backend._legacy, 'is_available', return_value=True):
+            self.assertEqual(backend.error(), 'service failed')
+            self.assertTrue(backend.cancelled())
+            self.assertTrue(backend.handles_clipboard())
+            self.assertFalse(backend.supports_window_selection())
+
+    def test_x11_fallback_reports_unsupported_modes(self):
+        from cannelia_capture.backends.x11 import X11Backend
+        backend = X11Backend()
+        results = []
+        for call in (lambda: backend.select_area(results.append),
+                     lambda: backend.select_window(results.append),
+                     lambda: backend.screenshot_window(False, False, results.append),
+                     lambda: backend.screenshot_window_by_id(1, False, False, results.append),
+                     lambda: backend.capture_file('screen', '/tmp/unused.png', False, False, results.append)):
+            results.clear()
+            call()
+            self.drain()
+            self.assertEqual(results, [None])
+            self.assertTrue(backend.last_error)
+            self.assertFalse(backend.last_cancelled)
+        self.assertFalse(backend.handles_clipboard())
+        results.clear()
+        backend.screenshot(False, results.append)
+        self.drain()
+        self.assertEqual(len(results), 1)
+        if results[0] is None:
+            self.assertTrue(backend.last_error)
+        else:
+            self.assertIsNone(backend.last_error)
+
+    def test_legacy_backend_rejects_window_selection(self):
+        backend = LegacyBackend()
+        results = []
+        backend.select_window(results.append)
+        backend.screenshot_window_by_id(7, False, False, results.append)
+        self.assertEqual(results, [None, None])
+        self.assertTrue(backend.last_error)
+        self.assertFalse(backend.handles_clipboard())
+        with tempfile.TemporaryDirectory() as temp:
+            path = str(Path(temp) / 'reserved.png')
+            with patch.object(backend, '_call') as call:
+                with self.assertRaises(ValueError):
+                    backend.capture_file('select_window', path, False, False, results.append, window_id=7)
+                call.assert_not_called()
+            self.assertFalse(Path(path).exists())
+
+    def test_runtime_directory_rejects_symlink_and_tightens_permissions(self):
+        import stat
+        from cannelia_capture.runtime import runtime_directory
+        with tempfile.TemporaryDirectory() as temp:
+            base = Path(temp)
+            directory = base / ('cinnamon-screenshot-' + str(os.getuid()))
+            elsewhere = base / 'elsewhere'
+            elsewhere.mkdir()
+            directory.symlink_to(elsewhere)
+            with patch.dict(os.environ, {'CINNAMON_SCREENSHOT_RUNTIME_BASE': str(base)}):
+                with self.assertRaises(RuntimeError):
+                    runtime_directory()
+            directory.unlink()
+            directory.mkdir(mode=0o755)
+            directory.chmod(0o755)
+            with patch.dict(os.environ, {'CINNAMON_SCREENSHOT_RUNTIME_BASE': str(base)}):
+                self.assertEqual(stat.S_IMODE(runtime_directory().stat().st_mode), 0o700)
+
+    def test_check_diagnostics_report_session_and_capabilities(self):
+        report = application.diagnostics(self.app, self.window)
+        self.assertEqual(report['backend'], type(self.app.backend._active()).__name__)
+        self.assertEqual(report['service_available'], self.app.backend.is_available())
+        self.assertEqual(report['title'], self.window.window.get_title())
+        self.assertIn(report['session_type'], ('x11', 'wayland', 'unknown'))
+        capabilities = report['capabilities']
+        self.assertEqual(capabilities['window'], self.app.backend.is_available())
+        self.assertEqual(capabilities['select_window'], self.app.backend.supports_window_selection())
+        self.assertEqual(capabilities['clipboard'], self.app.backend.handles_clipboard())
+        self.assertIn('save_directory', report)
+        self.assertIsInstance(report['warnings'], list)
+        with patch.object(self.app.backend, 'is_available', return_value=False), \
+             patch.object(self.app.backend, 'supports_window_selection', return_value=False):
+            self.app.args = application._build_arg_parser().parse_args(['--area'])
+            report = application.diagnostics(self.app, self.window)
+        self.assertIn('area is not supported by the active backend', report['warnings'])
 
 
 if __name__ == '__main__':

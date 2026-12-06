@@ -9,11 +9,10 @@ import gi
 gi.require_version('Gtk', '3.0')
 from gi.repository import Gdk, Gio, GLib, Gtk
 
-import prefs
-import util
-from localization import load_builder
-from selection import Selection
-from branding import APP_NAME, VERSION, PROJECT_URL
+from . import prefs, util
+from .localization import load_builder
+from .selection import Selection
+from .branding import APP_NAME, VERSION, PROJECT_URL
 
 
 PKGDATADIR = os.path.dirname(os.path.abspath(__file__))
@@ -565,7 +564,8 @@ class MainWindow:
                 program_name=APP_NAME, version=VERSION,
                 logo_icon_name='applets-screenshooter',
                 comments=_('Screenshot tool for Linux Mint and Cinnamon.'),
-                copyright='© 2026 yuri-schmaltz\nLinux Mint / Cinnamon contributors',
+                copyright='© 2026 yuri-schmaltz\nLinux Mint / Cinnamon contributors\n'
+                         + _('Licensed under GPL v2 or any later version.'),
                 authors=['yuri-schmaltz — Cannelia Capture',
                          'Linux Mint / Cinnamon contributors', 'Michael Webster', 'Cobinja'],
                 website=PROJECT_URL, website_label='GitHub · yuri-schmaltz/cannelia-capture',

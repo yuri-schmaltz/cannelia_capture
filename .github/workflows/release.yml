@@ -1,0 +1,73 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install GTK and test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y \
+            python3 python3-gi python3-gi-cairo python3-cairo \
+            gir1.2-gtk-3.0 gir1.2-xapp-1.0 python3-xapp \
+            gettext libglib2.0-bin desktop-file-utils xvfb xauth dbus-x11 \
+            cinnamon-desktop-data librsvg2-common shared-mime-info at-spi2-core \
+            dpkg-dev lintian python3-pyflakes
+      - name: Lint Python sources
+        run: /usr/bin/python3 tools/lint.py
+      - name: Check translations and version
+        run: |
+          /usr/bin/python3 tools/check-translations.py --pot src/cannelia_capture/po/cannelia-capture.pot
+          git diff --exit-code src/cannelia_capture/po/cannelia-capture.pot
+          /usr/bin/python3 tools/check-version.py
+      - name: Run regression tests on a virtual display
+        env:
+          LANGUAGE: pt_BR
+          GSETTINGS_BACKEND: memory
+        run: dbus-run-session -- xvfb-run -a /usr/bin/python3 tests/test-screenshot-local.py
+      - name: Build and validate reproducible Debian package
+        run: dbus-run-session -- xvfb-run -a /usr/bin/python3 tests/test-deb.py
+      - name: Build the release package
+        run: /usr/bin/python3 tools/build-deb.py
+      - name: Verify the tag matches the product version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          version=$(/usr/bin/python3 -c "import runpy; print(runpy.run_path('src/cannelia_capture/branding.py')['VERSION'])")
+          tag="${GITHUB_REF#refs/tags/v}"
+          if [ "$version" != "$tag" ]; then
+            echo "Tag $tag does not match product version $version" >&2
+            exit 1
+          fi
+      - name: Generate checksums
+        run: |
+          cd dist
+          sha256sum *.deb > SHA256SUMS
+          cat SHA256SUMS
+      - name: Upload package artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: cannelia-capture-package
+          path: |
+            dist/*.deb
+            dist/SHA256SUMS
+          if-no-files-found: error
+      - name: Publish the GitHub release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF#refs/tags/}" dist/*.deb dist/SHA256SUMS \
+            --title "${GITHUB_REF#refs/tags/}" --notes "See CHANGELOG.md for the changes in this release." \
+            --verify-tag

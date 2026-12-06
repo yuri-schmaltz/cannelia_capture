@@ -63,16 +63,16 @@ def prepare():
                     subprocess.run(['msgfmt', '--check', str(catalog), '-o', str(temporary)], check=True)
                     temporary.replace(output)
     os.environ['CINNAMON_SCREENSHOT_LOCALEDIR'] = str(locale_dir)
-    sys.path.insert(0, str(root / 'src/cannelia_capture'))
+    sys.path.insert(0, str(root / 'src'))
 
 
 if __name__ == '__main__':
     os.environ['CINNAMON_SCREENSHOT_START_NS'] = str(time.monotonic_ns())
     if any(arg in sys.argv for arg in ('--help', '-h', '--version')):
-        sys.path.insert(0, str(Path(__file__).resolve().parent / 'src/cannelia_capture'))
-        from cli import build_arg_parser
+        sys.path.insert(0, str(Path(__file__).resolve().parent / 'src'))
+        from cannelia_capture.cli import build_arg_parser
         build_arg_parser().parse_args()
         sys.exit(0)
     prepare()
-    import application
+    from cannelia_capture import application
     sys.exit(application.main())

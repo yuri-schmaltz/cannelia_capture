@@ -33,8 +33,9 @@ teste tela, região, janela, flash, temporizador, salvamento e cópia.
 
 ## Execução e recursos
 
-`run-screenshot.py` adiciona `src/cannelia_capture/` ao caminho de módulos.
-Os módulos usam imports locais; o diretório não exige instalação via pip.
+`run-screenshot.py` adiciona `src/` ao caminho de módulos.
+O código é o pacote `cannelia_capture` e usa imports relativos; o diretório
+não exige instalação via pip.
 Schemas e traduções são compilados sob demanda em `.local-screenshot/`,
 com bloqueio para impedir compilações concorrentes. `--help` e `--version`
 funcionam sem carregar GTK nem criar estado do usuário.
@@ -54,18 +55,32 @@ para manter compatibilidade com instalações anteriores.
 | `install-screenshot.py` | Instalação por usuário, atalhos, remoção |
 | `packaging/` | Metadados Debian, ícone e página de manual |
 | `tools/build-deb.py` | Construção reproduzível do pacote |
+| `tools/lint.py` | Lint estático (pyflakes) do código rastreado |
+| `tools/check-translations.py` | Deriva entre `_()`/`.ui` e os catálogos; gera o `.pot` |
+| `tools/check-version.py` | Consistência da versão entre os arquivos |
 | `tests/test-deb.py` | Integração e reprodutibilidade do pacote |
 | `tests/test-screenshot-local.py` | Testes de regressão com imagens sintéticas |
 | `tools/benchmark-screenshot.py` | Medições usando o serviço real |
+| `docs/VALIDATION.md` | Checklist de validação funcional em sessão real |
 | `upstream/org.cinnamon.Screenshot.xml` | Snapshot do contrato D-Bus de referência |
 
 ## Validação de mudanças
 
 - Execute os testes e `git diff --check`.
+- Execute as verificações estáticas, que também rodam no CI:
+
+```bash
+/usr/bin/python3 tools/lint.py
+/usr/bin/python3 tools/check-translations.py --pot src/cannelia_capture/po/cannelia-capture.pot
+/usr/bin/python3 tools/check-version.py
+```
+
 - Para UI, confira visualmente a tela inicial, preview, zoom, preferências e Sobre.
 - Para salvamento, mantenha o arquivo anterior intacto quando houver erro.
 - Para concorrência, teste processos distintos e cancelamento do seletor.
-- Verifique os textos em pt-BR e inglês; atualize `po/pt_BR.po` junto com novos textos.
+- Verifique os textos em pt-BR e inglês; atualize `po/pt_BR.po` junto com novos textos
+  e regenere `po/cannelia-capture.pot`.
+- Para comportamento em sessão real, siga `docs/VALIDATION.md`.
 - Para instalar sem alterar seus atalhos, use um prefixo isolado:
 
 ```bash
@@ -97,8 +112,10 @@ atualize também o changelog, o catálogo pt-BR e as referências de instalaçã
 
 O teste do pacote verifica versão, arquitetura, Lintian, builds reproduzíveis,
 recursos compilados e execução extraída sem modificar `/usr`.
-Depois dos testes, envie o commit, aguarde o CI, crie a tag correspondente e
-publique o `.deb` de `dist/` e o arquivo `SHA256SUMS` em uma release do GitHub.
+Depois dos testes, envie o commit, aguarde o CI e crie a tag `v<versão>`.
+O workflow `.github/workflows/release.yml` repete lint, checagens, testes e
+build, confere que a tag corresponde à versão do produto, gera `SHA256SUMS` e
+publica o `.deb` na release do GitHub.
 Não sobrescreva os arquivos de uma release publicada com um build diferente;
 correções posteriores devem receber uma nova versão.
 

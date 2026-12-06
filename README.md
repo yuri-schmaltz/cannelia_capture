@@ -178,6 +178,8 @@ Abra **Menu ⋮ → Preferências** para configurar:
 
 As preferências são lidas a cada captura, inclusive pelos atalhos. Uma pasta
 inválida gera erro; o app não troca silenciosamente o destino pela pasta pessoal.
+Os arquivos são gravados com as permissões definidas pelo umask do usuário
+(normalmente `0644`), inclusive nas capturas gravadas direto pelo compositor.
 
 A interface oferece **pt-BR** e inglês. O idioma segue `LANGUAGE`/`LANG` do
 ambiente. Para testar português brasileiro sem alterar o sistema:
@@ -237,6 +239,12 @@ Falhas retornam código 1; argumentos inválidos retornam 2. Cancelar uma
 captura com destino explícito `--file` retorna 1. O perfil é emitido como JSON
 no stderr e mede desde a entrada no lançador até o arquivo salvo.
 
+`--check` imprime um JSON com o backend ativo, a presença do serviço, o tipo de
+sessão (`x11`, `wayland` ou `unknown`), o display, o número de monitores, as
+capacidades por modo (`screen`, `monitor`, `window`, `select_window`, `area`,
+`clipboard`), a pasta de destino e a lista `warnings` com os modos pedidos que
+o backend atual não suporta.
+
 ## Atualizar e remover
 
 ```bash
@@ -287,12 +295,24 @@ Os testes usam imagens sintéticas. O benchmark usa capturas reais em uma
 pasta temporária e apaga os arquivos ao terminar; sem `--full-screen`, captura
 apenas um pixel. Veja [CONTRIBUTING.md](CONTRIBUTING.md) para o ambiente de testes.
 
+As verificações estáticas também rodam no CI:
+
+```bash
+/usr/bin/python3 tools/lint.py
+/usr/bin/python3 tools/check-translations.py --pot src/cannelia_capture/po/cannelia-capture.pot
+/usr/bin/python3 tools/check-version.py
+```
+
+O checklist de validação funcional em sessão real está em
+[docs/VALIDATION.md](docs/VALIDATION.md).
+
 ## Documentação, origem e licença
 
 - [Tudo que foi alterado](docs/CHANGES.md).
 - [Histórico de versões](CHANGELOG.md).
 - [Arquitetura e desenvolvimento](CONTRIBUTING.md).
 - [Solução de problemas](docs/TROUBLESHOOTING.md).
+- [Checklist de validação funcional](docs/VALIDATION.md).
 - [Créditos e proveniência](NOTICE.md) e [autores](AUTHORS.md).
 - [Licença GPL v2](LICENSE), com a opção **ou qualquer versão posterior**.
 

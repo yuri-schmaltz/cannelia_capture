@@ -22,3 +22,10 @@ class Backend:
 
     def select_window(self, on_done):
         on_done(None)
+
+    def capture_file(self, mode, path, include_pointer, include_shadow, on_done,
+                     copy_to_clipboard=False, area_rect=None, window_id=None):
+        on_done(None)
+
+    def handles_clipboard(self):
+        return False

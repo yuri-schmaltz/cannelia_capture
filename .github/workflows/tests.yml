@@ -23,11 +23,16 @@ jobs:
             gir1.2-gtk-3.0 gir1.2-xapp-1.0 python3-xapp \
             gettext libglib2.0-bin desktop-file-utils xvfb xauth dbus-x11 \
             cinnamon-desktop-data librsvg2-common shared-mime-info at-spi2-core \
-            dpkg-dev lintian
-      - name: Validate schemas and translations
+            dpkg-dev lintian python3-pyflakes
+      - name: Lint Python sources
+        run: /usr/bin/python3 tools/lint.py
+      - name: Validate schemas, translations and version
         run: |
           glib-compile-schemas --strict --dry-run data
           msgfmt --check src/cannelia_capture/po/pt_BR.po -o /tmp/cannelia-pt_BR.mo
+          /usr/bin/python3 tools/check-translations.py --pot src/cannelia_capture/po/cannelia-capture.pot
+          git diff --exit-code src/cannelia_capture/po/cannelia-capture.pot
+          /usr/bin/python3 tools/check-version.py
           git diff --check
       - name: Run regression tests on a virtual display
         env:

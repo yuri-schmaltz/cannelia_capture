@@ -9,7 +9,8 @@ import uuid
 import gi
 gi.require_version('Gtk', '3.0')
 from gi.repository import Gdk, Gio, GLib, Gtk
-from branding import APP_NAME
+from .branding import APP_NAME
+from .runtime import default_file_mode
 
 
 _FILE_MANAGER1_BUS = 'org.freedesktop.FileManager1'
@@ -35,6 +36,7 @@ def save_pixbuf(pixbuf, path):
     directory = os.path.dirname(os.path.abspath(path))
     fd, temporary = tempfile.mkstemp(prefix='.capture-', dir=directory)
     os.close(fd)
+    os.chmod(temporary, default_file_mode())
     try:
         pixbuf.savev(temporary, fmt, keys, values)
         os.replace(temporary, path)
@@ -133,7 +135,7 @@ def _notify(title, body, on_done, path=None):
     """Replace this app's previous popup and ignore actions on superseded ones."""
     import fcntl
     import json
-    from runtime import runtime_directory
+    from .runtime import runtime_directory
     directory = runtime_directory()
     record = directory / 'notification.json'
     token = uuid.uuid4().hex

@@ -39,26 +39,14 @@ msgstr "Capturar a janela ativa"
 msgid "Capture a selected area"
 msgstr "Capturar uma região selecionada"
 
-msgid "Options"
-msgstr "Opções"
-
-msgid "Capture options"
-msgstr "Opções de captura"
-
 msgid "Capture"
 msgstr "Capturar"
 
 msgid "New capture"
 msgstr "Nova captura"
 
-msgid "What would you like to capture?"
-msgstr "O que você deseja capturar?"
-
 msgid "Ready to capture"
 msgstr "Pronto para capturar"
-
-msgid "Drag over the image to select an area"
-msgstr "Arraste sobre a imagem para selecionar uma área"
 
 msgid "Delay (seconds)"
 msgstr "Temporizador (segundos)"
@@ -84,9 +72,6 @@ msgstr "Desfazer a última edição"
 msgid "Copy"
 msgstr "Copiar"
 
-msgid "Close"
-msgstr "Fechar"
-
 msgid "Save"
 msgstr "Salvar"
 
@@ -95,9 +80,6 @@ msgstr "Salvar como…"
 
 msgid "Cancel"
 msgstr "Cancelar"
-
-msgid "Copy to clipboard"
-msgstr "Copiar para a área de transferência"
 
 msgid "Copied to clipboard"
 msgstr "Copiado para a área de transferência"
@@ -154,9 +136,6 @@ msgstr "Usar flash"
 msgid "Some capture modes are unavailable."
 msgstr "Alguns modos de captura estão indisponíveis."
 
-msgid "Preview"
-msgstr "Prévia"
-
 msgid "Capture settings"
 msgstr "Captura"
 
@@ -207,3 +186,24 @@ msgstr "Sobre o Cannelia Capture"
 
 msgid "Screenshot tool for Linux Mint and Cinnamon."
 msgstr "Captura de tela para Linux Mint e Cinnamon."
+
+msgid "Licensed under GPL v2 or any later version."
+msgstr "Licenciado sob a GPL v2 ou qualquer versão posterior."
+
+msgid "Capturing a window requires the Cinnamon screenshot service."
+msgstr "Capturar uma janela requer o serviço de captura do Cinnamon."
+
+msgid "Picking a window requires the Cinnamon screenshot service."
+msgstr "Escolher uma janela requer o serviço de captura do Cinnamon."
+
+msgid "Picking a window requires the new Cinnamon screenshot service."
+msgstr "Escolher uma janela requer o novo serviço de captura do Cinnamon."
+
+msgid "Selecting a region requires the Cinnamon screenshot service."
+msgstr "Selecionar uma região requer o serviço de captura do Cinnamon."
+
+msgid "Saving through the compositor requires the Cinnamon screenshot service."
+msgstr "Salvar pelo compositor requer o serviço de captura do Cinnamon."
+
+msgid "The X11 fallback could not read the screen. Check that the session is X11."
+msgstr "A alternativa X11 não conseguiu ler a tela. Verifique se a sessão é X11."

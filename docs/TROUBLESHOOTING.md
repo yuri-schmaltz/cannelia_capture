@@ -15,10 +15,13 @@ uma sessão gráfica; ele não captura uma sessão remota/headless por conta pr�
 
 ## Região, janela ou sombras indisponíveis
 
-`--check` informa o backend e a presença do serviço. No Cinnamon 6.6,
-`LegacyBackend` é esperado. A seleção de região depende do serviço do
-Cinnamon. Capturar a janela ativa funciona na interface antiga, mas
-selecioná-la por clique e controlar sombras exigem o serviço novo.
+`--check` informa o backend, a presença do serviço, o tipo de sessão e as
+capacidades por modo em `capabilities`; `warnings` lista os modos pedidos que
+o backend atual não suporta. No Cinnamon 6.6, `LegacyBackend` é esperado.
+A seleção de região depende do serviço do Cinnamon. Capturar a janela ativa
+funciona na interface antiga, mas selecioná-la por clique e controlar sombras
+exigem o serviço novo. Sem o serviço, o app usa o fallback X11 e explica o
+motivo quando um modo não é suportado.
 Não instale um Cinnamon de desenvolvimento apenas para executar o app.
 
 ## Os atalhos não respondem

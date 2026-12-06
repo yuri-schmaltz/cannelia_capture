@@ -3,7 +3,7 @@
 # Derived components: Linux Mint / Cinnamon contributors. See NOTICE.md.
 """Command line parsing without loading GTK or screenshot services."""
 import argparse
-from branding import APP_NAME, VERSION
+from .branding import APP_NAME, VERSION
 
 
 def build_arg_parser():

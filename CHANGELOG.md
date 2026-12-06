@@ -6,6 +6,23 @@
 - Removidos licença duplicada, guia redundante, ícone sem uso e utilitário de
   criação inicial do repositório; mantidos licença integral e avisos de origem.
 - Instruções de desenvolvimento e empacotamento consolidadas em CONTRIBUTING.md.
+- Capturas salvas passam a usar as permissões do umask do usuário em vez de 0600.
+- Erros, cancelamento e propriedade da área de transferência são lidos do
+  backend que executou a captura, mesmo se o serviço trocar de dono no meio dela.
+- O fallback X11 e o backend legado informam o motivo real quando um modo não
+  é suportado, em vez de uma falha genérica de captura.
+- O diretório de runtime valida dono, permissões e symlink antes de ser usado.
+- `--check` passou a informar tipo de sessão, display, monitores, capacidades
+  por modo, validade da pasta de destino e avisos.
+- `src/cannelia_capture` é um pacote Python com imports relativos; os caminhos
+  instalados, o schema e os nomes internos permanecem os mesmos.
+- Adicionados lint estático (`tools/lint.py`), checagem de deriva de tradução
+  (`tools/check-translations.py` com `po/cannelia-capture.pot`) e checagem de
+  consistência de versão (`tools/check-version.py`) ao CI.
+- Adicionado workflow de release por tag, com build reproduzível, `SHA256SUMS`
+  e publicação na release do GitHub.
+- Catálogo pt-BR sem entradas obsoletas e checklist de validação funcional em
+  `docs/VALIDATION.md`.
 
 ## 1.0.0 — 2026-10-28
 

@@ -5,13 +5,12 @@ import os
 import sys
 import tempfile
 
-import gi
 from gi.repository import GdkPixbuf, Gio, GLib, GObject
 
-from backends.base import Backend
-from capture_result import SavedCapture
-from runtime import runtime_directory
-from branding import APP_NAME
+from .base import Backend
+from ..capture_result import SavedCapture
+from ..runtime import default_file_mode, runtime_directory
+from ..branding import APP_NAME
 
 
 BUS_NAME = 'org.cinnamon.Screenshot'
@@ -40,6 +39,9 @@ class CinnamonBackend(Backend, GObject.Object):
 
     def is_available(self):
         return self._proxy.get_name_owner() is not None
+
+    def handles_clipboard(self):
+        return True
 
     def _tempfile(self):
         fd, path = tempfile.mkstemp(prefix='capture-', suffix='.png', dir=runtime_directory())
@@ -104,15 +106,15 @@ class CinnamonBackend(Backend, GObject.Object):
     def capture_file(self, mode, path, include_pointer, include_shadow, on_done,
                      copy_to_clipboard=False, area_rect=None, window_id=None):
         """Ask the compositor to write PNG directly; decode only for GTK clipboard."""
+        method, params = self._file_parameters(mode, path, include_pointer, include_shadow,
+                                               copy_to_clipboard, area_rect, window_id)
         try:
-            fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, default_file_mode())
             os.close(fd)
         except OSError as exc:
             self.last_error = str(exc)
             on_done(None)
             return
-        method, params = self._file_parameters(mode, path, include_pointer, include_shadow,
-                                               copy_to_clipboard, area_rect, window_id)
         def done(result):
             if not result or not result[0]:
                 try:
