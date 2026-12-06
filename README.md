@@ -48,7 +48,7 @@ de captura para outros desktops Wayland.
 ## Instalação pelo pacote Debian (recomendado)
 
 Baixe `cannelia-capture_1.0.0_all.deb` na
-[release v1.0.0](https://github.com/yuri-schmaltz/cannelia-capture/releases/tag/v1.0.0).
+[página de releases](https://github.com/yuri-schmaltz/cannelia-capture/releases).
 No diretório do download, execute:
 
 ```bash
@@ -57,11 +57,15 @@ cannelia-capture --interactive
 cannelia-capture --version
 ```
 
+Se ainda não houver um `.deb` publicado para a versão desejada, construa o
+pacote a partir do código-fonte na seção seguinte; o resultado é o mesmo
+artefato que o workflow de release publica.
+
 O APT instala as dependências. O pacote é `all` (Python, sem código nativo
 embutido); o ambiente funcional validado continua sendo Mint 22.3/Cinnamon/X11.
 Abra também **Cannelia Capture** pelo menu. O pacote instala em `/usr/share/cannelia-capture`,
 sem substituir componentes do Cinnamon, e inclui traduções, schema, créditos e licença.
-Verifique o download com o `SHA256SUMS` disponibilizado na release:
+Verifique o download com o `SHA256SUMS` disponibilizado junto ao pacote:
 
 ```bash
 sha256sum -c SHA256SUMS
