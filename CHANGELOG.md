@@ -2,6 +2,9 @@
 
 ## Não lançado
 
+- Ícone do aplicativo refeito: "C" da marca com ponto de lente, em dois tons
+  (canela `#dc682e` sobre grafite `#1c1c20`), com traços normalizados para
+  manter leitura de 128 px até 16 px.
 - O instalador por usuário passa a **substituir** combinações conflitantes de
   outros atalhos do sistema em vez de recusar a instalação: o atalho alheio
   continua existindo, perde apenas a combinação ocupada pelo app, e o valor
