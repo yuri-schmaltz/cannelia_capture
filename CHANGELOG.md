@@ -1,7 +1,16 @@
 # Histórico de versões
 
-## Não lançado
+## 1.0.0 — 2026-12-06
 
+Primeira release publicada. O código estava pronto desde 2026-10-28; o pacote
+`.deb` foi publicado pela primeira vez nesta data.
+
+- Primeira release pública com pacote Debian independente (`Architecture: all`).
+- Comando `cannelia-capture`, entrada no menu e ícone próprio do pacote.
+- Tradução pt-BR e schema compilados durante o empacotamento.
+- Preferências compartilhadas com a instalação por usuário existente.
+- `--version`, instruções de instalação/remoção e build reproduzível do `.deb`.
+- Dependências declaradas para instalação pelo APT; licença e créditos incluídos.
 - Código concentrado em `src/cannelia_capture/`, sem a hierarquia do desktop Cinnamon.
 - Removidos licença duplicada, guia redundante, ícone sem uso e utilitário de
   criação inicial do repositório; mantidos licença integral e avisos de origem.
@@ -31,16 +40,6 @@
 - Contrato `org.cinnamon.Screenshot` conferido contra o Cinnamon 6.8.4 e
   validado por `tests/test-new-service.py`, que exercita o cliente contra um
   serviço D-Bus real com a interface do upstream (11 testes).
-
-## 1.0.0 — 2026-10-28
-
-- Primeira release pública com pacote Debian independente (`Architecture: all`).
-- Comando `cannelia-capture`, entrada no menu e ícone próprio do pacote.
-- Tradução pt-BR e schema compilados durante o empacotamento.
-- Preferências compartilhadas com a instalação por usuário existente.
-- `--version`, instruções de instalação/remoção e build reproduzível do `.deb`.
-- Dependências declaradas para instalação pelo APT; licença e créditos incluídos.
-
 ## 0.1.0 — 2026-10-28
 
 Primeira versão independente do **Cannelia Capture**, derivada do
