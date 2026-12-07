@@ -1,6 +1,6 @@
 # Licença, origem e avisos
 
-**Cannelia Capture 1.0.0** é distribuído sob a **GNU General Public License,
+**Cannelia Capture 1.1.0** é distribuído sob a **GNU General Public License,
 versão 2 ou, a seu critério, qualquer versão posterior** (`GPL-2.0-or-later`).
 O texto integral da GPL v2 está em [LICENSE](LICENSE).
 Esse texto não foi alterado. Não há licença MIT ou proprietária adicional.

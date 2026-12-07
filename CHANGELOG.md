@@ -1,6 +1,6 @@
 # Histórico de versões
 
-## Não lançado
+## 1.1.0 — 2026-12-06
 
 - A pasta padrão de capturas passou a ser uma subpasta criada dentro de
   **Imagens**, com o nome no idioma da sessão (**Capturas** em português

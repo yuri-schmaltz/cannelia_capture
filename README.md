@@ -1,4 +1,4 @@
-# Cannelia Capture 1.0.0
+# Cannelia Capture 1.1.0
 
 Captura de tela para **Linux Mint e Cinnamon**, com salvamento automático,
 área de transferência, recorte ajustável e interface em português brasileiro.
@@ -54,12 +54,12 @@ Os resultados medidos estão em [docs/VALIDATION-RESULTS.md](docs/VALIDATION-RES
 
 ## Instalação pelo pacote Debian (recomendado)
 
-Baixe `cannelia-capture_1.0.0_all.deb` na
+Baixe `cannelia-capture_1.1.0_all.deb` na
 [página de releases](https://github.com/yuri-schmaltz/cannelia-capture/releases).
 No diretório do download, execute:
 
 ```bash
-sudo apt install ./cannelia-capture_1.0.0_all.deb
+sudo apt install ./cannelia-capture_1.1.0_all.deb
 cannelia-capture --interactive
 cannelia-capture --version
 ```
@@ -109,7 +109,7 @@ instaladas e uma sessão gráfica ativa):
 
 ```bash
 sudo apt install lintian
-lintian dist/cannelia-capture_1.0.0_all.deb
+lintian dist/cannelia-capture_1.1.0_all.deb
 /usr/bin/python3 tests/test-deb.py
 ```
 
