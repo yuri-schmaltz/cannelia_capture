@@ -64,8 +64,11 @@ para manter compatibilidade com instalações anteriores.
 | `tests/test-screenshot-local.py` | Testes de regressão com imagens sintéticas |
 | `tests/test-new-service.py` | Cliente contra um serviço D-Bus real com o contrato do upstream |
 | `tools/benchmark-screenshot.py` | Medições usando o serviço real |
+| `tools/render-doc-images.py` | Regera as imagens de `docs/images/` com conteúdo sintético |
 | `docs/VALIDATION.md` | Checklist de validação funcional em sessão real |
+| `docs/VALIDATION-RESULTS.md` | Resultados medidos e limites conhecidos |
 | `upstream/org.cinnamon.Screenshot.xml` | Snapshot do contrato D-Bus de referência |
+| `upstream/cinnamon-copyright` | Aviso de copyright do upstream, citado em NOTICE.md |
 
 ## Validação de mudanças
 

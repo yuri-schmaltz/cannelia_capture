@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## Não lançado
+
+- Removidos os setters de preferências sem uso (`set_delay`,
+  `set_include_pointer`, `set_default_file_type`): as Preferências gravam
+  diretamente pelo GSettings.
+
 ## 1.1.0 — 2026-12-06
 
 - A pasta padrão de capturas passou a ser uma subpasta criada dentro de

@@ -124,14 +124,8 @@ if _initial_uri:
 def get_delay():
     return settings.get_int(DELAY_KEY)
 
-def set_delay(value):
-    settings.set_int(DELAY_KEY, value)
-
 def get_include_pointer():
     return settings.get_boolean(INCLUDE_POINTER_KEY)
-
-def set_include_pointer(value):
-    settings.set_boolean(INCLUDE_POINTER_KEY, value)
 
 def get_include_shadow():
     return settings.get_boolean(INCLUDE_SHADOW_KEY)
@@ -155,9 +149,6 @@ def get_save_directory():
 
 def get_default_file_type():
     return settings.get_string(DEFAULT_FILE_TYPE_KEY) or 'png'
-
-def set_default_file_type(value):
-    settings.set_string(DEFAULT_FILE_TYPE_KEY, value)
 
 def get_launch_file_manager():
     return settings.get_boolean(LAUNCH_FILE_MANAGER_KEY)
