@@ -33,6 +33,7 @@ jobs:
           /usr/bin/python3 tools/check-translations.py --pot src/cannelia_capture/po/cannelia-capture.pot
           git diff --exit-code src/cannelia_capture/po/cannelia-capture.pot
           /usr/bin/python3 tools/check-version.py
+          /usr/bin/python3 tools/check-docs.py
           git diff --check
       - name: Run regression tests on a virtual display
         env:

@@ -5,6 +5,12 @@
 - Removidos os setters de preferências sem uso (`set_delay`,
   `set_include_pointer`, `set_default_file_type`): as Preferências gravam
   diretamente pelo GSettings.
+- Documentação ampliada: novos `docs/ARCHITECTURE.md`, `docs/CONFIGURATION.md`
+  e `docs/CLI.md`, README com índice e seções de funcionamento, privacidade e
+  documentação, guia de solução de problemas e CONTRIBUTING expandidos, e página
+  de manual atualizada.
+- Nova verificação `tools/check-docs.py` (links internos, opções documentadas e
+  tabela de estrutura), integrada ao CI.
 
 ## 1.1.0 — 2026-12-06
 

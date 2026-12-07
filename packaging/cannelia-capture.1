@@ -1,4 +1,4 @@
-.TH CANNELIA-CAPTURE 1 "October 2026" "Cannelia Capture" "User Commands"
+.TH CANNELIA-CAPTURE 1 "December 2026" "Cannelia Capture" "User Commands"
 .SH NAME
 cannelia-capture \- capture screens, windows and regions on Cinnamon
 .SH SYNOPSIS
@@ -6,7 +6,9 @@ cannelia-capture \- capture screens, windows and regions on Cinnamon
 .RI [ options ]
 .SH DESCRIPTION
 Capture screenshots with automatic saving, clipboard integration and an
-interactive editor. Linux Mint with Cinnamon on X11 is the validated environment.
+interactive editor. Linux Mint with Cinnamon on X11 is the validated
+environment. The application talks to the Cinnamon screenshot service over
+D-Bus and falls back to an X11 root-window grab when no service is available.
 .SH OPTIONS
 .TP
 .BR \-i ", " \-\-interactive
@@ -22,7 +24,8 @@ Capture the active window.
 Pick a window interactively, when supported by the compositor.
 .TP
 .BI \-\-monitor " INDEX"
-Capture a monitor by zero-based index.
+Capture a monitor by zero-based index. An unavailable index falls back to the
+whole screen.
 .TP
 .BR \-c ", " \-\-clipboard
 Send the capture directly to the clipboard.
@@ -31,16 +34,18 @@ Send the capture directly to the clipboard.
 Include the mouse pointer, when supported.
 .TP
 .BR \-s ", " \-\-include-shadow
-Include the window shadow, when supported.
+Include the window shadow, when supported. Requires a window mode.
 .TP
 .BI \-\-delay " SECONDS"
-Wait before capturing.
+Wait before capturing. Accepts 0 to 3600 and overrides the saved timer.
 .TP
 .BI \-\-file " PATH"
-Save to the specified path.
+Save to the specified path. Without a recognised extension the file is written
+as PNG.
 .TP
 .B \-\-check
-Check the backend and dependencies without capturing.
+Print a JSON diagnostic (backend, session type, capabilities, save folder and
+warnings) and exit without capturing.
 .TP
 .B \-\-profile
 Print elapsed save time as JSON on standard error.
@@ -53,13 +58,29 @@ Print the product name and version.
 .TP
 .BR \-h ", " \-\-help
 Print all command-line options.
+.SH EXIT STATUS
+.TP
+.B 0
+Success.
+.TP
+.B 1
+Capture, save or copy failure; a cancelled capture when \fB\-\-file\fR was
+given.
+.TP
+.B 2
+Invalid arguments.
 .SH FILES
 Preferences are stored in the cinnamon-screenshot-local directory beneath
-XDG_CONFIG_HOME (by default ~/.config). Captures default to the user's Pictures
-folder. Use the Preferences dialog to change the destination and capture options.
+XDG_CONFIG_HOME (by default ~/.config). Captures default to a subfolder of the
+user's Pictures folder whose name follows the session language (Capturas for
+Portuguese, Screenshots for English). Use the Preferences dialog to change the
+destination and capture options.
+.SH SEE ALSO
+.BR gsettings (1),
+.BR dbus-monitor (1)
+.PP
+Project documentation: https://github.com/yuri-schmaltz/cannelia-capture
 .SH AUTHORS
 Linux Mint / Cinnamon contributors and yuri-schmaltz.
 .SH COPYRIGHT
 GPL version 2 or later. See /usr/share/doc/cannelia-capture/copyright.
-.SH SEE ALSO
-https://github.com/yuri-schmaltz/cannelia-capture

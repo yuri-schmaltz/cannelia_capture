@@ -15,11 +15,11 @@ msgstr ""
 msgid "Another capture is already in progress."
 msgstr ""
 
-#: src/cannelia_capture/prefs.py:246
+#: src/cannelia_capture/prefs.py:237
 msgid "Autosave to default folder"
 msgstr ""
 
-#: src/cannelia_capture/prefs.py:244
+#: src/cannelia_capture/prefs.py:235
 msgid "Behavior"
 msgstr ""
 
@@ -44,7 +44,7 @@ msgstr ""
 msgid "Capture failed"
 msgstr ""
 
-#: src/cannelia_capture/prefs.py:224
+#: src/cannelia_capture/prefs.py:215
 msgid "Capture settings"
 msgstr ""
 
@@ -77,7 +77,7 @@ msgstr ""
 msgid "Copy failed"
 msgstr ""
 
-#: src/cannelia_capture/prefs.py:250
+#: src/cannelia_capture/prefs.py:241
 msgid "Copy to clipboard when saving"
 msgstr ""
 
@@ -93,15 +93,15 @@ msgstr ""
 msgid "Crop to selection"
 msgstr ""
 
-#: src/cannelia_capture/prefs.py:208
+#: src/cannelia_capture/prefs.py:199
 msgid "Default file type"
 msgstr ""
 
-#: src/cannelia_capture/prefs.py:203
+#: src/cannelia_capture/prefs.py:194
 msgid "Default save folder"
 msgstr ""
 
-#: src/cannelia_capture/prefs.py:226
+#: src/cannelia_capture/prefs.py:217
 msgid "Delay (seconds)"
 msgstr ""
 
@@ -117,15 +117,15 @@ msgstr ""
 msgid "Fit"
 msgstr ""
 
-#: src/cannelia_capture/prefs.py:231
+#: src/cannelia_capture/prefs.py:222
 msgid "Include pointer"
 msgstr ""
 
-#: src/cannelia_capture/prefs.py:235
+#: src/cannelia_capture/prefs.py:226
 msgid "Include window shadow"
 msgstr ""
 
-#: src/cannelia_capture/prefs.py:220
+#: src/cannelia_capture/prefs.py:211
 msgid "Launch file manager after saving"
 msgstr ""
 
@@ -165,7 +165,7 @@ msgid "Picking a window requires the new Cinnamon screenshot service."
 msgstr ""
 
 #: src/cannelia_capture/main_window.py:183
-#: src/cannelia_capture/prefs.py:190
+#: src/cannelia_capture/prefs.py:181
 msgid "Preferences"
 msgstr ""
 
@@ -201,7 +201,7 @@ msgstr ""
 msgid "Saved in %(folder)s"
 msgstr ""
 
-#: src/cannelia_capture/prefs.py:199
+#: src/cannelia_capture/prefs.py:190
 msgid "Saving"
 msgstr ""
 
@@ -243,7 +243,7 @@ msgstr ""
 msgid "The image could not be copied to the clipboard."
 msgstr ""
 
-#: src/cannelia_capture/prefs.py:152
+#: src/cannelia_capture/prefs.py:146
 msgid "The save folder is unavailable: %(folder)s"
 msgstr ""
 
@@ -267,7 +267,7 @@ msgstr ""
 msgid "Undo last edit"
 msgstr ""
 
-#: src/cannelia_capture/prefs.py:254
+#: src/cannelia_capture/prefs.py:245
 msgid "Use a flash"
 msgstr ""
 

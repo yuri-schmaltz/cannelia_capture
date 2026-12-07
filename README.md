@@ -10,10 +10,27 @@ Licença: **GPL-2.0-or-later**. A origem do código e os créditos estão em
 
 ![Janela inicial do Cannelia Capture](docs/images/main-window.png)
 
+## Índice
+
+- [Recursos](#recursos)
+- [Como funciona](#como-funciona)
+- [Compatibilidade](#compatibilidade)
+- [Instalação pelo pacote Debian](#instalação-pelo-pacote-debian-recomendado)
+- [Instalação por usuário a partir do código-fonte](#instalação-por-usuário-a-partir-do-código-fonte)
+- [Uso e atalhos](#uso-e-atalhos)
+- [Preferências e idioma](#preferências-e-idioma)
+- [Linha de comando](#linha-de-comando)
+- [Atualizar e remover](#atualizar-e-remover)
+- [Desempenho e validação](#desempenho-e-validação)
+- [Privacidade e segurança](#privacidade-e-segurança)
+- [Documentação](#documentação)
+- [Origem e licença](#origem-e-licença)
+
 ## Recursos
 
 - Captura da tela inteira, monitor atual, janela ativa ou região selecionada.
-- Salvamento automático na subpasta de capturas da pasta **Imagens** do usuário, ativado por padrão.
+- Salvamento automático na subpasta de capturas da pasta **Imagens** do usuário,
+  com o nome no idioma da sessão, ativado por padrão.
 - Cópia para a área de transferência ao salvar, ativada por padrão.
 - Flash de confirmação, respeitando a preferência do aplicativo.
 - Temporizador de 0 a 3.600 segundos nas Preferências.
@@ -21,11 +38,33 @@ Licença: **GPL-2.0-or-later**. A origem do código e os créditos estão em
 - Zoom: Ajustar, 50%, 100%, 150%, 200% e 400%, com rolagem.
 - PNG, JPEG, BMP e TIFF.
 - Notificações com **Abrir pasta**, sem acumular popups de cada captura.
-- Proteção contra capturas simultâneas, nomes únicos e mensagens de falha.
+- Proteção contra capturas simultâneas, nomes únicos e mensagens de falha que
+  explicam a causa.
+- Diagnóstico `--check` com tipo de sessão, capacidades por modo e avisos.
 - Instalação para o usuário, entrada no menu do Mint e atalhos configuráveis.
 - Janela **Sobre o Cannelia Capture**, com versão, créditos e licença.
 
 ![Editor com seleção de recorte](docs/images/editor.png)
+
+## Como funciona
+
+O app fala direto com o serviço de captura do Cinnamon por D-Bus e escolhe o
+caminho conforme o que estiver disponível:
+
+1. **Serviço novo** (`org.cinnamon.Screenshot`, Cinnamon ≥ 6.8): capturas,
+   seleção de janela por clique, sombras e cópia pelo compositor.
+2. **Serviço antigo** (`org.gnome.Shell.Screenshot`, Cinnamon 6.6): tela,
+   monitor, janela ativa e região; a cópia é feita pelo GTK.
+3. **Fallback X11**: sem serviço, lê a janela raiz do X11 — só tela e
+   retângulos, e explica o motivo quando um modo não é suportado.
+
+Quando o destino é um PNG novo e há serviço do Cinnamon, o **compositor grava o
+arquivo direto**, evitando decodificar e regravá-la. Nos demais casos o app
+grava de forma atômica (arquivo temporário + `os.replace`), então um erro de
+codificação nunca destrói o arquivo anterior.
+
+Os módulos, os contratos D-Bus e as decisões de projeto estão em
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Compatibilidade
 
@@ -50,7 +89,8 @@ desabilitada quando indisponível. O app não implementa um portal genérico
 de captura para outros desktops Wayland; em Wayland ele usa o fallback X11,
 que não tem janela raiz para ler e por isso recusa a captura explicando o motivo.
 
-Os resultados medidos estão em [docs/VALIDATION-RESULTS.md](docs/VALIDATION-RESULTS.md).
+Os resultados medidos estão em
+[docs/VALIDATION-RESULTS.md](docs/VALIDATION-RESULTS.md).
 
 ## Instalação pelo pacote Debian (recomendado)
 
@@ -70,9 +110,10 @@ artefato que o workflow de release publica.
 
 O APT instala as dependências. O pacote é `all` (Python, sem código nativo
 embutido); o ambiente funcional validado continua sendo Mint 22.3/Cinnamon/X11.
-Abra também **Cannelia Capture** pelo menu. O pacote instala em `/usr/share/cannelia-capture`,
-sem substituir componentes do Cinnamon, e inclui traduções, schema, créditos e licença.
-Verifique o download com o `SHA256SUMS` disponibilizado junto ao pacote:
+Abra também **Cannelia Capture** pelo menu. O pacote instala em
+`/usr/share/cannelia-capture`, sem substituir componentes do Cinnamon, e inclui
+traduções, schema, ícone, créditos e licença. Verifique o download com o
+`SHA256SUMS` disponibilizado junto ao pacote:
 
 ```bash
 sha256sum -c SHA256SUMS
@@ -80,15 +121,17 @@ sha256sum -c SHA256SUMS
 
 O pacote não altera atalhos pessoais durante a instalação. Em **Configurações do
 Sistema → Teclado → Atalhos personalizados**, associe Super + Shift + A/S/D a
-`cannelia-capture`, `cannelia-capture --area` e `cannelia-capture --window`, respectivamente.
+`cannelia-capture`, `cannelia-capture --area` e `cannelia-capture --window`,
+respectivamente.
 
 Se já usa o instalador por usuário abaixo, as preferências em
-`~/.config/cinnamon-screenshot-local` são compartilhadas. Para evitar duas entradas
-no menu, remova a instalação antiga com `./install-screenshot.py --uninstall`
-antes de configurar os novos atalhos; essa remoção preserva suas preferências e
-restaura os atalhos anteriores ainda gerenciados pelo instalador.
-Os exemplos com `~/.local/bin/cinnamon-screenshot-local` deste documento
-podem ser usados com o pacote substituindo o comando por `cannelia-capture`.
+`~/.config/cinnamon-screenshot-local` são compartilhadas. Para evitar duas
+entradas no menu, remova a instalação antiga com
+`./install-screenshot.py --uninstall` antes de configurar os novos atalhos;
+essa remoção preserva suas preferências e restaura os atalhos anteriores ainda
+gerenciados pelo instalador. Os exemplos com
+`~/.local/bin/cinnamon-screenshot-local` deste documento podem ser usados com o
+pacote substituindo o comando por `cannelia-capture`.
 
 Para atualizar, instale o `.deb` novo com `sudo apt install ./arquivo.deb`.
 Para remover, use `sudo apt remove cannelia-capture`. Preferências e capturas
@@ -104,8 +147,8 @@ sudo apt install git python3 gettext libglib2.0-bin desktop-file-utils dpkg-dev
 O arquivo aparece em `dist/`. O build não usa sudo, não instala o aplicativo e
 não acessa credenciais. `SOURCE_DATE_EPOCH` controla os horários; por padrão,
 é usado o commit atual. Com a mesma árvore, ferramentas e valor dessa variável,
-o pacote é reproduzível. Para verificar o pacote e o lançamento extraído (com as dependências de execução
-instaladas e uma sessão gráfica ativa):
+o pacote é reproduzível. Para verificar o pacote e o lançamento extraído (com as
+dependências de execução instaladas e uma sessão gráfica ativa):
 
 ```bash
 sudo apt install lintian
@@ -139,8 +182,9 @@ O nome do lançador, do schema e das pastas internas permanece compatível
 com as primeiras instalações. O nome apresentado ao usuário é Cannelia Capture.
 
 O instalador copia o app para `~/.local/share/cinnamon-screenshot-local`, cria
-o lançador em `~/.local/bin` e registra a entrada do menu. A instalação continua
-funcionando se o clone for movido ou removido. Não execute o instalador com sudo.
+o lançador em `~/.local/bin`, registra a entrada do menu, instala o ícone no
+tema do usuário e configura os atalhos. A instalação continua funcionando se o
+clone for movido ou removido. Não execute o instalador com sudo.
 
 Para instalar sem configurar os atalhos:
 
@@ -204,14 +248,18 @@ para a subpasta; quem escolheu outra pasta mantém a escolha.
 Os arquivos são gravados com as permissões definidas pelo umask do usuário
 (normalmente `0644`), inclusive nas capturas gravadas direto pelo compositor.
 
-A interface oferece **pt-BR** e inglês. O idioma segue `LANGUAGE`/`LANG` do
-ambiente. Para testar português brasileiro sem alterar o sistema:
+Todas as chaves, os padrões e os caminhos estão em
+[docs/CONFIGURATION.md](docs/CONFIGURATION.md).
+
+**Idioma:** o app tem catálogo próprio para **pt-BR**; para os demais idiomas ele
+usa o catálogo `cinnamon` do sistema e, para o que não houver tradução, o texto
+em inglês. O idioma segue `LANGUAGE`, `LC_MESSAGES` ou `LANG`. Para testar sem
+alterar o sistema:
 
 ```bash
 LANGUAGE=pt_BR ~/.local/bin/cinnamon-screenshot-local --interactive
+LANGUAGE=en_US ~/.local/bin/cinnamon-screenshot-local --interactive
 ```
-
-O catálogo local complementa o catálogo de traduções do Cinnamon instalado.
 
 <details>
 <summary>Preferências e Sobre</summary>
@@ -251,22 +299,22 @@ substitua-o por `./run-screenshot.py`.
 ~/.local/bin/cinnamon-screenshot-local --file /tmp/captura.png --profile --no-notification
 ```
 
-`--window`, `--select-window`, `--area` e `--monitor` são mutuamente exclusivos.
-`--select-window` requer o serviço novo. `--include-shadow` requer um modo
-de janela. O índice do monitor começa em zero; um índice indisponível recai
-na tela inteira. `--delay` aceita 0–3.600 e substitui o temporizador salvo.
-O modo `--interactive` não aceita os argumentos de atraso, cursor ou sombra:
-use as Preferências. Sem extensão reconhecida, o arquivo é codificado como PNG.
+Resumo das regras:
 
-Falhas retornam código 1; argumentos inválidos retornam 2. Cancelar uma
-captura com destino explícito `--file` retorna 1. O perfil é emitido como JSON
-no stderr e mede desde a entrada no lançador até o arquivo salvo.
+- `--window`, `--select-window`, `--area` e `--monitor` são mutuamente
+  exclusivos; `--select-window` requer o serviço novo e `--include-shadow`
+  requer um modo de janela.
+- O índice do monitor começa em zero; um índice indisponível recai na tela
+  inteira. `--delay` aceita 0–3.600 e substitui o temporizador salvo.
+- O modo `--interactive` não aceita os argumentos de atraso, cursor ou sombra:
+  use as Preferências. Sem extensão reconhecida, o arquivo é codificado como PNG.
+- Sucesso retorna `0`; falhas retornam `1`; argumentos inválidos retornam `2`.
+  Cancelar uma captura com destino explícito `--file` retorna `1`.
+- `--profile` imprime JSON no stderr, medindo da entrada no lançador até o
+  arquivo salvo.
 
-`--check` imprime um JSON com o backend ativo, a presença do serviço, o tipo de
-sessão (`x11`, `wayland` ou `unknown`), o display, o número de monitores, as
-capacidades por modo (`screen`, `monitor`, `window`, `select_window`, `area`,
-`clipboard`), a pasta de destino e a lista `warnings` com os modos pedidos que
-o backend atual não suporta.
+A referência completa, com todos os campos de `--check`, está em
+[docs/CLI.md](docs/CLI.md).
 
 ## Atualizar e remover
 
@@ -284,18 +332,19 @@ reexecute o instalador para atualizar a cópia usada pelo menu e pelos atalhos.
 ```
 
 A remoção restaura os atalhos anteriores que não foram editados depois da
-instalação e preserva as preferências. As pastas usadas são:
+instalação, remove o ícone instalado e preserva as preferências. As pastas
+usadas são:
 
 | Conteúdo | Local padrão |
 | --- | --- |
 | Preferências instaladas | `~/.config/cinnamon-screenshot-local` |
 | Cache instalado | `~/.cache/cinnamon-screenshot-local` |
+| Aplicativo | `~/.local/share/cinnamon-screenshot-local` |
+| Lançador | `~/.local/bin/cinnamon-screenshot-local` |
 | Entrada do menu | `~/.local/share/applications/cinnamon-screenshot-local.desktop` |
+| Ícone | `~/.local/share/icons/hicolor/scalable/apps/cannelia-capture.svg` |
 | Estado no modo de desenvolvimento | `.local-screenshot/`, ignorado pelo Git |
 | Bloqueios e notificação ativa | subpasta `cinnamon-screenshot-UID` de `$XDG_RUNTIME_DIR` |
-
-O app não possui telemetria própria nem serviço remoto. As imagens ficam
-no destino escolhido; copiar expõe a imagem à área de transferência da sessão.
 
 ## Desempenho e validação
 
@@ -307,6 +356,9 @@ Em cinco amostras locais de 1920×1080, a mediana da etapa de captura e
 salvamento caiu de **434 ms para 225 ms** (48%). Isso não representa o tempo
 total de todos os modos: inicialização, atraso, cópia e notificações não
 estão incluídos nessa comparação. Os resultados variam por máquina e imagem.
+Como referência de inicialização, em uma máquina de desenvolvimento o
+`--help` (sem GTK) levou **48 ms** e o `--check` (app completo) **518 ms**,
+medianas de cinco execuções.
 
 ```bash
 /usr/bin/python3 tests/test-screenshot-local.py
@@ -325,23 +377,39 @@ As verificações estáticas também rodam no CI:
 /usr/bin/python3 tools/lint.py
 /usr/bin/python3 tools/check-translations.py --pot src/cannelia_capture/po/cannelia-capture.pot
 /usr/bin/python3 tools/check-version.py
+/usr/bin/python3 tools/check-docs.py
 ```
 
 O checklist de validação funcional em sessão real está em
-[docs/VALIDATION.md](docs/VALIDATION.md).
+[docs/VALIDATION.md](docs/VALIDATION.md), e os resultados medidos em
+[docs/VALIDATION-RESULTS.md](docs/VALIDATION-RESULTS.md).
 
-## Documentação, origem e licença
+## Privacidade e segurança
 
-- [Tudo que foi alterado](docs/CHANGES.md).
-- [Histórico de versões](CHANGELOG.md).
-- [Arquitetura e desenvolvimento](CONTRIBUTING.md).
-- [Solução de problemas](docs/TROUBLESHOOTING.md).
+- O app **não tem telemetria** nem serviço remoto: tudo acontece na sessão.
+- As imagens ficam na pasta escolhida; copiar para a área de transferência
+  expõe a imagem aos aplicativos da sessão.
+- Os arquivos são gravados com as permissões do umask do usuário.
+- O diretório de runtime (bloqueios e estado de notificação) é privado (0700) e
+  validado quanto a dono, permissões e symlink antes de ser usado.
+- O instalador por usuário não executa nada com privilégio: use-o **sem sudo**.
+
+## Documentação
+
+- [Arquitetura](docs/ARCHITECTURE.md) — módulos, fluxos, contratos e decisões.
+- [Configuração](docs/CONFIGURATION.md) — preferências, chaves, caminhos e atalhos.
+- [Linha de comando](docs/CLI.md) — opções, regras, códigos de saída e `--check`.
+- [Solução de problemas](docs/TROUBLESHOOTING.md) — guia por sintoma.
 - [Checklist de validação funcional](docs/VALIDATION.md).
 - [Resultados de validação](docs/VALIDATION-RESULTS.md).
+- [Contribuir](CONTRIBUTING.md) — ambiente, testes, verificações e release.
+- [Tudo que foi alterado](docs/CHANGES.md) e [histórico de versões](CHANGELOG.md).
 - [Créditos e proveniência](NOTICE.md) e [autores](AUTHORS.md).
-- [Licença GPL v2](LICENSE), com a opção **ou qualquer versão posterior**.
+
+## Origem e licença
 
 Cannelia Capture é uma versão modificada e independente do aplicativo do
 Cinnamon, não um lançamento oficial do Linux Mint. Os direitos dos autores
 originais são preservados. O programa é fornecido **sem garantia**; pode ser
-redistribuído e modificado nos termos da GPL-2.0-or-later.
+redistribuído e modificado nos termos da
+[GPL v2](LICENSE), com a opção **ou qualquer versão posterior**.
